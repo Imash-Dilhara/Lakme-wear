@@ -1,29 +1,39 @@
 import './addDesignCategory.css';
 import axios from 'axios'
 
-import { useState } from 'react';
+import { useState , useEffect } from 'react';
 
 const api_url = import.meta.env.VITE_API_URL;
 
 export default function AddDesignCategory(){
 
     const [addingType , setAddingType] = useState('');
-    const [types , setTypes] = useState([
-        // 'Office Wear' , 
-        // 'Formal Wear' , 
-        // 'Sports Wear' , 
-        'Lounge Wear' , 
-        'Maternty Wear',
-    ]);
+    const [types , setTypes] = useState([]);
+
+    useEffect(() => {
+        const fetchCategory = async() => {
+            try{
+                const response = await axios.get(`${api_url}/api/getAll-category`);
+                setTypes(response.data);
+
+            }catch(e){
+                console.error('fetch all category : ' , e);
+            }
+        };
+
+        fetchCategory();
+    } , []);
 
     const handleCategory = async() => {
         if(addingType.trim() !== ''){
-            setTypes([...types , addingType]);
             try{
-                const response = await axios.post(`${api_url}/api/add-category` , {
+                const addCategory = await axios.post(`${api_url}/api/add-category` , {
                     categoryName: addingType
                 });
                 setAddingType('');
+
+                const getAll = await axios.get(`${api_url}/api/getAll-category`);
+                setTypes(getAll.data);
             }catch(e){
                 console.error(e);
                 alert('Some error to upload to DB!')
@@ -31,14 +41,16 @@ export default function AddDesignCategory(){
         }
     }
 
-    const handleRemoveCategory = async(type) => {
+    const handleRemoveCategory = async(type_id) => {
         try{
             if(confirm("Do you want to remove this category ? ")){
-                const updateTypes = types.filter((item) => item !== type);
                 
-                const response = await axios.delete(`${api_url}/api/remove-category/${type}`)
+                const response = await axios.delete(`${api_url}/api/remove-category/${type_id}`);
 
-                setTypes(updateTypes);
+                if(response.data.success){
+                    const updateTypes = types.filter((item) =>  item !== type_id);
+                    setTypes(updateTypes);
+                }
             }
         }catch(e){
             console.error('Remove Category : ',e);
@@ -64,8 +76,8 @@ export default function AddDesignCategory(){
         <div className="category-content-box">
             {types.map((type , index) => (
                 <div key={index} className="type-box">
-                    <div className="type-content-box">{type}</div>
-                    <p onClick={() => handleRemoveCategory(type)}>X</p>
+                    <div className="type-content-box">{type.type}</div>
+                    <p onClick={() => handleRemoveCategory(type.id)}>X</p>
                 </div>
             ))}
         </div>
