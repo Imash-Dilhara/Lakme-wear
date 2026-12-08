@@ -3,9 +3,8 @@ import './addDesign.css';
 import { useState, useRef } from 'react';
 
 const banners = ['NEW', 'BEST SELLER', 'DISCOUNT', 'SOLD OUT', 'LIMITED EDITION', 'TRENDING', 'PRE-ORDER', 'RESTOCKED', 'CLEARANCE', 'ONLY A FEW LEFT'];
-const designTypes = ['Casual Wear', 'Party Wear', 'Office Wear', 'Formal Wear', 'Sports Wear', 'Lounge Wear', 'Maternity Wear'];
 
-export default function AddDesign({ addDesign, setAddDesign }) {
+export default function AddDesign({ addDesign, setAddDesign, categories = [] }) {
 
     const [uploadImage, setUploadImage] = useState(null);
     const [previewURL, setPreviewURL] = useState(null);
@@ -13,11 +12,16 @@ export default function AddDesign({ addDesign, setAddDesign }) {
     const [addDesignDetails, setAddDesignDetails] = useState({
         designName: '',
         price: 0.00,
-        designType: designTypes[0],
+        designType: '',
         designBanner: 'None',
         imageFile: null,
         url: null,
     });
+
+    const effectiveDesignType =
+        categories.some((c) => c.type === addDesignDetails.designType)
+            ? addDesignDetails.designType
+            : (categories[0]?.type ?? '');
 
     const resetForm = () => {
         setUploadImage(null);
@@ -28,7 +32,7 @@ export default function AddDesign({ addDesign, setAddDesign }) {
         setAddDesignDetails({
             designName: '',
             price: 0.00,
-            designType: designTypes[0],
+            designType: '',
             designBanner: 'None',
             imageFile: null,
             url: null,
@@ -64,8 +68,8 @@ export default function AddDesign({ addDesign, setAddDesign }) {
     };
 
     const handleAddDesign = () => {
-        if (addDesignDetails.designName.trim() !== '' && Number(addDesignDetails.price) > 0 && uploadImage) {
-            setAddDesign([...addDesign, addDesignDetails]);
+        if (addDesignDetails.designName.trim() !== '' && Number(addDesignDetails.price) > 0 && uploadImage && effectiveDesignType) {
+            setAddDesign([...addDesign, { ...addDesignDetails, designType: effectiveDesignType }]);
             resetForm();
         }
     };
@@ -148,12 +152,17 @@ export default function AddDesign({ addDesign, setAddDesign }) {
                         <select
                             name="designType"
                             id="designType"
-                            value={addDesignDetails.designType}
+                            value={effectiveDesignType}
                             onChange={handleChangeDesignDetails}
+                            disabled={categories.length === 0}
                         >
-                            {designTypes.map((type, index) => (
-                                <option key={index} value={type}>{type}</option>
-                            ))}
+                            {categories.length === 0 ? (
+                                <option value="">No categories yet</option>
+                            ) : (
+                                categories.map((cat) => (
+                                    <option key={cat.id} value={cat.type}>{cat.type}</option>
+                                ))
+                            )}
                         </select>
                     </div>
 

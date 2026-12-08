@@ -7,7 +7,10 @@ import About from './AboutDetails';
 import EditPanel from './EditPanel';
 import AddEditPanel from './AddEditPanel';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+
+const api_url = import.meta.env.VITE_API_URL;
 
 export default function AdminPanel() {
 
@@ -15,6 +18,32 @@ export default function AdminPanel() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [selectedDesign, setSelectedDesign] = useState(null);
     const [addDesign, setAddDesign] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [stats, setStats] = useState({
+        totalDesigns: 0,
+        totalCollections: 0,
+        totalCategories: 0,
+    });
+    const [statsLoading, setStatsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchAdminData = async () => {
+            try {
+                const [catRes, statsRes] = await Promise.all([
+                    axios.get(`${api_url}/api/getAll-category`),
+                    axios.get(`${api_url}/api/dashboard-stats`),
+                ]);
+                setCategories(catRes.data);
+                setStats(statsRes.data);
+            } catch (e) {
+                console.error('Failed to load admin data:', e);
+            } finally {
+                setStatsLoading(false);
+            }
+        };
+
+        fetchAdminData();
+    }, []);
 
     const categoryItems = [
         { id: 1, name: 'Dashboard', link: '#dashboard', icon: <GridIcon /> },
@@ -96,10 +125,18 @@ export default function AdminPanel() {
 
                 <div className="admin-workspace-body">
                     <main className="admin-category-content-box">
-                        <Dashboard onDesignSelect={setSelectedDesign} selectedDesign={selectedDesign} />
+                        <Dashboard
+                            onDesignSelect={setSelectedDesign}
+                            selectedDesign={selectedDesign}
+                            stats={{
+                                ...stats,
+                                totalCategories: categories.length,
+                            }}
+                            loading={statsLoading}
+                        />
                         <ArrivalDesign />
-                        <AddDesignCategory />
-                        <AddDesign addDesign={addDesign} setAddDesign={setAddDesign} />
+                        <AddDesignCategory categories={categories} setCategories={setCategories} />
+                        <AddDesign addDesign={addDesign} setAddDesign={setAddDesign} categories={categories} />
                         <About />
                     </main>
 
@@ -110,7 +147,11 @@ export default function AdminPanel() {
                         </div>
 
                         {selectedDesign ? (
-                            <EditPanel setSelectedDesign={setSelectedDesign} selectedDesign={selectedDesign} />
+                            <EditPanel
+                                setSelectedDesign={setSelectedDesign}
+                                selectedDesign={selectedDesign}
+                                categories={categories}
+                            />
                         ) : addDesign.length !== 0 ? (
                             <AddEditPanel addDesign={addDesign} setAddDesign={setAddDesign} />
                         ) : (

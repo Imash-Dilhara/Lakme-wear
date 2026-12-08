@@ -1,27 +1,13 @@
 import './addDesignCategory.css';
 import axios from 'axios';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 const api_url = import.meta.env.VITE_API_URL;
 
-export default function AddDesignCategory() {
+export default function AddDesignCategory({ categories = [], setCategories }) {
 
     const [addingType, setAddingType] = useState('');
-    const [types, setTypes] = useState([]);
-
-    useEffect(() => {
-        const fetchCategory = async () => {
-            try {
-                const response = await axios.get(`${api_url}/api/getAll-category`);
-                setTypes(response.data);
-            } catch (e) {
-                console.error('fetch all category : ', e);
-            }
-        };
-
-        fetchCategory();
-    }, []);
 
     const handleCategory = async () => {
         if (addingType.trim() !== '') {
@@ -32,7 +18,7 @@ export default function AddDesignCategory() {
                 setAddingType('');
 
                 const getAll = await axios.get(`${api_url}/api/getAll-category`);
-                setTypes(getAll.data);
+                setCategories(getAll.data);
             } catch (e) {
                 console.error(e);
                 alert('Some error to upload to DB!');
@@ -52,8 +38,8 @@ export default function AddDesignCategory() {
                 const response = await axios.delete(`${api_url}/api/remove-category/${type_id}`);
 
                 if (response.data.success) {
-                    const updateTypes = types.filter((item) => item.id !== type_id);
-                    setTypes(updateTypes);
+                    const updateTypes = categories.filter((item) => item.id !== type_id);
+                    setCategories(updateTypes);
                 }
             }
         } catch (e) {
@@ -70,7 +56,7 @@ export default function AddDesignCategory() {
                     <h1 className="admin-section-title">Design Categories</h1>
                 </div>
                 <span className="admin-section-subtitle">
-                    {types.length} {types.length === 1 ? 'category' : 'categories'} active
+                    {categories.length} {categories.length === 1 ? 'category' : 'categories'} active
                 </span>
             </div>
 
@@ -90,10 +76,10 @@ export default function AddDesignCategory() {
             </div>
 
             <div className="category-content-box">
-                {types.length === 0 ? (
+                {categories.length === 0 ? (
                     <p className="category-empty-text">No categories added yet. Create your first category above.</p>
                 ) : (
-                    types.map((type) => (
+                    categories.map((type) => (
                         <div key={type.id} className="type-box">
                             <span className="type-content-box">{type.type}</span>
                             <button

@@ -2,15 +2,14 @@ import { useState } from 'react';
 
 import './editPanel.css';
 
-export default function EditPanel({ setSelectedDesign, selectedDesign }) {
+export default function EditPanel({ setSelectedDesign, selectedDesign, categories = [] }) {
 
     const [isChanged, setIsChanged] = useState(false);
 
-    const typeOfWear = [
-        { id: 1, value: 'Casual Wear' },
-        { id: 2, value: 'Party Wear' },
-        { id: 3, value: 'Office Wear' },
-    ];
+    const categoryOptions = categories.map((cat) => ({ id: cat.id, value: cat.type }));
+    if (selectedDesign?.type && !categoryOptions.some((c) => c.value === selectedDesign.type)) {
+        categoryOptions.unshift({ id: 'current', value: selectedDesign.type });
+    }
 
     const banner = [
         { id: 1, banner: 'None' },
@@ -63,7 +62,7 @@ export default function EditPanel({ setSelectedDesign, selectedDesign }) {
                     value={selectedDesign.type}
                     onChange={handleChanges}
                 >
-                    {typeOfWear.map((type) => (
+                    {categoryOptions.map((type) => (
                         <option key={type.id} value={type.value}>
                             {type.value}
                         </option>

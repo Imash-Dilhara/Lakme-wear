@@ -27,6 +27,22 @@ def get_db():
 class TypeCreate(BaseModel):
     typeName: str
 
+# ==================== Dashboard Stats ==================
+@app.get("/api/dashboard-stats")
+def getDashboardStats(db: Session = Depends(get_db)):
+    total_designs = db.query(models.Design).count()
+    total_categories = db.query(models.Category).count()
+    total_banners = db.query(models.Banner).count()
+    total_arrivals = db.query(models.Arrival).count()
+
+    return {
+        "totalDesigns": total_designs,
+        "totalCollections": total_arrivals,
+        "totalCategories": total_categories,
+        "totalBanners": total_banners,
+        "totalArrivals": total_arrivals,
+    }
+
 # ==================== Get all category =================
 @app.get("/api/getAll-category")
 def getAllCategory(db: Session = Depends(get_db)):

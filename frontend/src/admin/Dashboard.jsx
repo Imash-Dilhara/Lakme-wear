@@ -5,7 +5,12 @@ const designsItems = [
     { id: 2, image: '/test2.png', name: 'Cream Blazer Set', price: 3500, type: 'Office Wear', banner: 'BEST SELLER' },
 ];
 
-export default function Dashboard({ onDesignSelect, selectedDesign }) {
+const formatCount = (value) => {
+    const num = Number(value) || 0;
+    return num < 10 ? String(num).padStart(2, '0') : num.toLocaleString();
+};
+
+export default function Dashboard({ onDesignSelect, selectedDesign, stats, loading }) {
 
     return (
         <section className="dashboard-main-box" id="dashboard">
@@ -13,15 +18,21 @@ export default function Dashboard({ onDesignSelect, selectedDesign }) {
             <div className="dashboard-to-show-box">
                 <div className="dashboard-stat-card">
                     <span className="dashboard-stat-label">All Designs</span>
-                    <div className="dashboard-stat-value">6,500<span>+</span></div>
+                    <div className="dashboard-stat-value">
+                        {loading ? '—' : formatCount(stats?.totalDesigns)}
+                    </div>
                 </div>
                 <div className="dashboard-stat-card">
                     <span className="dashboard-stat-label">Total Collections</span>
-                    <div className="dashboard-stat-value">120</div>
+                    <div className="dashboard-stat-value">
+                        {loading ? '—' : formatCount(stats?.totalCollections)}
+                    </div>
                 </div>
                 <div className="dashboard-stat-card">
                     <span className="dashboard-stat-label">Design Categories</span>
-                    <div className="dashboard-stat-value">04</div>
+                    <div className="dashboard-stat-value">
+                        {loading ? '—' : formatCount(stats?.totalCategories)}
+                    </div>
                 </div>
             </div>
 
