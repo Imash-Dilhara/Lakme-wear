@@ -1,21 +1,38 @@
 import { useState } from 'react';
+import axios from 'axios';
 
 import './editPanel.css';
 
-export default function EditPanel({ setSelectedDesign, selectedDesign, categories = [] }) {
+const api_url = import.meta.env.VITE_API_URL;
+
+const resolveImageSrc = (image) => {
+    if (!image) return '';
+    if (image.startsWith('/uploads/')) return `${api_url}${image}`;
+    return image;
+};
+
+const banners = ['None', 'NEW', 'BEST SELLER', 'DISCOUNT', 'SOLD OUT', 'LIMITED EDITION', 'TRENDING', 'PRE-ORDER', 'RESTOCKED', 'CLEARANCE', 'ONLY A FEW LEFT'];
+
+export default function EditPanel({
+    setSelectedDesign,
+    selectedDesign,
+    categories = [],
+    onDesignUpdated,
+    onDeleteDesign,
+}) {
 
     const [isChanged, setIsChanged] = useState(false);
+    const [saving, setSaving] = useState(false);
 
     const categoryOptions = categories.map((cat) => ({ id: cat.id, value: cat.type }));
     if (selectedDesign?.type && !categoryOptions.some((c) => c.value === selectedDesign.type)) {
         categoryOptions.unshift({ id: 'current', value: selectedDesign.type });
     }
 
-    const banner = [
-        { id: 1, banner: 'None' },
-        { id: 2, banner: 'NEW' },
-        { id: 3, banner: 'BEST SELLER' },
-    ];
+    const bannerOptions = [...banners];
+    if (selectedDesign?.banner && !bannerOptions.includes(selectedDesign.banner)) {
+        bannerOptions.push(selectedDesign.banner);
+    }
 
     const handleChanges = (e) => {
         const { name, value } = e.target;
@@ -23,14 +40,31 @@ export default function EditPanel({ setSelectedDesign, selectedDesign, categorie
         setIsChanged(true);
     };
 
-    const handleChnageDesignDetails = () => {
-        if (isChanged) {
-            alert('Design details changed successfully');
-            setIsChanged(false);
+    const handleChangeDesignDetails = async () => {
+        if (!isChanged || saving) return;
+        setSaving(true);
+        try {
+            const response = await axios.put(`${api_url}/api/update-design/${selectedDesign.id}`, {
+                name: selectedDesign.name.trim(),
+                price: Math.round(Number(selectedDesign.price)),
+                type: selectedDesign.type,
+                banner: selectedDesign.banner || 'None',
+            });
+
+            if (response.data.success && response.data.design) {
+                if (onDesignUpdated) onDesignUpdated(response.data.design);
+                setIsChanged(false);
+                alert('Design details updated successfully!');
+            }
+        } catch (e) {
+            console.error('Update Design:', e);
+            alert('Failed to update design details!');
+        } finally {
+            setSaving(false);
         }
     };
 
-    const handleRemove = () => {
+    const handleClose = () => {
         setSelectedDesign(null);
         setIsChanged(false);
     };
@@ -39,7 +73,7 @@ export default function EditPanel({ setSelectedDesign, selectedDesign, categorie
         <div className="edited-content-box">
             {selectedDesign.image && (
                 <div className="edit-preview-card">
-                    <img src={selectedDesign.image} alt={selectedDesign.name} />
+                    <img src={resolveImageSrc(selectedDesign.image)} alt={selectedDesign.name} />
                 </div>
             )}
 
@@ -89,20 +123,31 @@ export default function EditPanel({ setSelectedDesign, selectedDesign, categorie
                 <select
                     name="banner"
                     id="edit-banner"
-                    value={selectedDesign.banner}
+                    value={selectedDesign.banner || 'None'}
                     onChange={handleChanges}
                 >
-                    {banner.map((b) => (
-                        <option key={b.id} value={b.banner}>{b.banner}</option>
+                    {bannerOptions.map((b) => (
+                        <option key={b} value={b}>{b}</option>
                     ))}
                 </select>
             </div>
 
             {/* Button Field */}
             <div className="button-box">
-                <button type="button" className="remove-btn" onClick={handleRemove}>Close</button>
-                <button type="button" className="change-btn" onClick={handleChnageDesignDetails}>Save</button>
+                <button type="button" className="remove-btn" disabled={saving} onClick={handleClose}>Close</button>
+                <button type="button" className="change-btn" disabled={saving || !isChanged} onClick={handleChangeDesignDetails}>
+                    {saving ? 'Saving...' : 'Save'}
+                </button>
             </div>
+
+            <button
+                type="button"
+                className="delete-design-btn"
+                disabled={saving}
+                onClick={() => onDeleteDesign && onDeleteDesign(selectedDesign.id)}
+            >
+                Delete Design
+            </button>
         </div>
     );
 }

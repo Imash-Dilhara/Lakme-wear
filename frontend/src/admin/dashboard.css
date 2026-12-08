@@ -129,6 +129,43 @@
     border-radius: 3px;
 }
 
+.dashboard-card-delete {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: rgba(26, 26, 26, 0.78);
+    color: var(--color-white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.9;
+    transition: background-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.dashboard-card-delete:hover {
+    background-color: #9e3a2b;
+    opacity: 1;
+    transform: scale(1.06);
+}
+
+.dashboard-empty-state {
+    border: 1px dashed var(--color-gold-light);
+    border-radius: 6px;
+    background-color: var(--color-ivory);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.dashboard-empty-state strong {
+    color: var(--color-charcoal);
+    font-weight: 500;
+}
+
 .dashboard-card-info {
     padding: 0.9rem 1rem;
     display: flex;

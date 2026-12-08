@@ -123,8 +123,16 @@
     color: var(--color-slate);
 }
 
-.clr-btn:hover {
+.clr-btn:hover:not(:disabled) {
     border-color: #9e3a2b;
     color: #9e3a2b;
     background-color: rgba(158, 58, 43, 0.05);
+}
+
+.submit-btn:disabled,
+.clr-btn:disabled,
+.remove-btn-box button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
 }

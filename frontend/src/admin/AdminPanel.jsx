@@ -19,6 +19,7 @@ export default function AdminPanel() {
     const [selectedDesign, setSelectedDesign] = useState(null);
     const [addDesign, setAddDesign] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [designs, setDesigns] = useState([]);
     const [stats, setStats] = useState({
         totalDesigns: 0,
         totalCollections: 0,
@@ -29,11 +30,13 @@ export default function AdminPanel() {
     useEffect(() => {
         const fetchAdminData = async () => {
             try {
-                const [catRes, statsRes] = await Promise.all([
+                const [catRes, designRes, statsRes] = await Promise.all([
                     axios.get(`${api_url}/api/getAll-category`),
+                    axios.get(`${api_url}/api/getAll-design`),
                     axios.get(`${api_url}/api/dashboard-stats`),
                 ]);
                 setCategories(catRes.data);
+                setDesigns(designRes.data);
                 setStats(statsRes.data);
             } catch (e) {
                 console.error('Failed to load admin data:', e);
@@ -44,6 +47,29 @@ export default function AdminPanel() {
 
         fetchAdminData();
     }, []);
+
+    const handleDeleteDesign = async (designId) => {
+        if (!confirm('Do you want to delete this design?')) return;
+        try {
+            const response = await axios.delete(`${api_url}/api/remove-design/${designId}`);
+            if (response.data.success) {
+                setDesigns((prev) => prev.filter((item) => item.id !== designId));
+                setSelectedDesign((prev) => (prev && prev.id === designId ? null : prev));
+            }
+        } catch (e) {
+            console.error('Delete Design:', e);
+            alert('Failed to delete design!');
+        }
+    };
+
+    const handleDesignUpdated = (updatedDesign) => {
+        setDesigns((prev) => prev.map((item) => (item.id === updatedDesign.id ? updatedDesign : item)));
+        setSelectedDesign(updatedDesign);
+    };
+
+    const handleDesignsSaved = (savedDesigns) => {
+        setDesigns((prev) => [...savedDesigns, ...prev]);
+    };
 
     const categoryItems = [
         { id: 1, name: 'Dashboard', link: '#dashboard', icon: <GridIcon /> },
@@ -126,10 +152,13 @@ export default function AdminPanel() {
                 <div className="admin-workspace-body">
                     <main className="admin-category-content-box">
                         <Dashboard
+                            designs={designs}
                             onDesignSelect={setSelectedDesign}
+                            onDeleteDesign={handleDeleteDesign}
                             selectedDesign={selectedDesign}
                             stats={{
                                 ...stats,
+                                totalDesigns: designs.length,
                                 totalCategories: categories.length,
                             }}
                             loading={statsLoading}
@@ -151,9 +180,15 @@ export default function AdminPanel() {
                                 setSelectedDesign={setSelectedDesign}
                                 selectedDesign={selectedDesign}
                                 categories={categories}
+                                onDesignUpdated={handleDesignUpdated}
+                                onDeleteDesign={handleDeleteDesign}
                             />
                         ) : addDesign.length !== 0 ? (
-                            <AddEditPanel addDesign={addDesign} setAddDesign={setAddDesign} />
+                            <AddEditPanel
+                                addDesign={addDesign}
+                                setAddDesign={setAddDesign}
+                                onDesignsSaved={handleDesignsSaved}
+                            />
                         ) : (
                             <div className="selected-design">
                                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">

@@ -1,15 +1,83 @@
+import { useState } from 'react';
+import axios from 'axios';
 import './addEditPanel.css';
 
-export default function AddEditPanel({ addDesign, setAddDesign }) {
+const api_url = import.meta.env.VITE_API_URL;
+
+const fileToBase64 = (file) =>
+    new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.readAsDataURL(file);
+    });
+
+export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }) {
+
+    const [saving, setSaving] = useState(false);
 
     const handleRemoveDesign = (index) => {
+        const removed = addDesign[index];
+        if (removed?.url) {
+            URL.revokeObjectURL(removed.url);
+        }
         const temp = addDesign.filter((item, i) => i !== index);
         setAddDesign(temp);
     };
 
     const handleClearAll = () => {
         const agree = confirm('Do you want to clear all!');
-        if (agree) setAddDesign([]);
+        if (agree) {
+            addDesign.forEach((item) => {
+                if (item.url) URL.revokeObjectURL(item.url);
+            });
+            setAddDesign([]);
+        }
+    };
+
+    const handleSaveAll = async () => {
+        if (addDesign.length === 0 || saving) return;
+        setSaving(true);
+
+        const savedDesigns = [];
+        const failedItems = [];
+
+        for (const item of addDesign) {
+            try {
+                const imageBase64 = await fileToBase64(item.imageFile);
+                const response = await axios.post(`${api_url}/api/add-design`, {
+                    name: item.designName.trim(),
+                    price: Math.round(Number(item.price)),
+                    type: item.designType,
+                    banner: item.designBanner || 'None',
+                    imageBase64,
+                    imageName: item.imageFile?.name || '',
+                });
+
+                if (response.data.success && response.data.design) {
+                    savedDesigns.push(response.data.design);
+                    if (item.url) URL.revokeObjectURL(item.url);
+                } else {
+                    failedItems.push(item);
+                }
+            } catch (e) {
+                console.error('Save Design:', e);
+                failedItems.push(item);
+            }
+        }
+
+        if (savedDesigns.length > 0 && onDesignsSaved) {
+            onDesignsSaved(savedDesigns.reverse());
+        }
+
+        setAddDesign(failedItems);
+        setSaving(false);
+
+        if (failedItems.length > 0) {
+            alert(`${savedDesigns.length} design(s) saved, ${failedItems.length} failed. Please check the category and try again.`);
+        } else {
+            alert(`${savedDesigns.length} design(s) saved to database successfully!`);
+        }
     };
 
     return (
@@ -26,7 +94,7 @@ export default function AddEditPanel({ addDesign, setAddDesign }) {
                         <p>Banner <span>{item.designBanner}</span></p>
                     </div>
                     <div className="remove-btn-box">
-                        <button type="button" onClick={() => handleRemoveDesign(index)}>Remove</button>
+                        <button type="button" disabled={saving} onClick={() => handleRemoveDesign(index)}>Remove</button>
                     </div>
                 </div>
             ))}
@@ -36,8 +104,10 @@ export default function AddEditPanel({ addDesign, setAddDesign }) {
             </div>
 
             <div className="btn-box">
-                <button type="button" className="clr-btn" onClick={handleClearAll}>Clear All</button>
-                <button type="button" className="submit-btn">Save All</button>
+                <button type="button" className="clr-btn" disabled={saving} onClick={handleClearAll}>Clear All</button>
+                <button type="button" className="submit-btn" disabled={saving} onClick={handleSaveAll}>
+                    {saving ? 'Saving...' : 'Save All'}
+                </button>
             </div>
         </div>
     );
