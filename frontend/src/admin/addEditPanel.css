@@ -136,3 +136,9 @@
     cursor: not-allowed;
     transform: none;
 }
+
+@media (max-width: 380px) {
+    .add-design-to-editpanel-main-box .btn-box {
+        grid-template-columns: 1fr;
+    }
+}

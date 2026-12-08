@@ -122,7 +122,12 @@
     background-color: rgba(158, 58, 43, 0.05);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
+    .add-arrival-design-image-box {
+        min-height: 200px;
+        padding: 1rem;
+    }
+
     .arrival-design-content-box .btn-box {
         flex-direction: column-reverse;
         align-items: stretch;

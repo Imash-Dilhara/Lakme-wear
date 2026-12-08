@@ -103,6 +103,10 @@
         grid-template-columns: 1fr;
     }
 
+    .about-details input {
+        font-size: 16px;
+    }
+
     .btn-field {
         flex-direction: column-reverse;
         align-items: stretch;

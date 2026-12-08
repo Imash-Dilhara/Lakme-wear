@@ -105,7 +105,7 @@
 
 .hero__title {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-size: clamp(2.25rem, 6vw, 5rem);
   font-weight: 300;
   line-height: 1.1;
   letter-spacing: 0.01em;
@@ -334,58 +334,140 @@
 /* Responsive */
 
 @media (max-width: 1200px) {
-  .hero__art-label{
-    font-size: 4em;
+  .hero__container {
+    gap: 2.5rem;
   }
 
-  .hero__visual{
+  .hero__art-label {
+    font-size: 3.5rem;
+  }
+
+  .hero__visual {
     margin-bottom: 20px;
   }
 }
 
+@media (max-width: 1024px) {
+  .hero__deco {
+    display: none;
+  }
+
+  .hero__image-frame {
+    width: 330px;
+    height: 450px;
+  }
+}
+
 @media (max-width: 900px) {
-  .hero__frame-deco--br{
+  .hero {
+    min-height: auto;
+    padding: 96px 0 3.5rem;
+  }
+
+  .hero__frame-deco--br {
     bottom: -8px;
   }
+
   .hero__container {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 2.5rem;
     text-align: center;
-    margin-top: 20px;
+    margin-top: 10px;
   }
 
   .hero__description {
-    max-width: 100%;
+    max-width: 480px;
     margin-inline: auto;
+    margin-bottom: 1.75rem;
   }
 
   .hero__actions {
     justify-content: center;
+    margin-bottom: 2rem;
   }
 
   .hero__stats {
     justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
   }
 
   .hero__visual {
     justify-content: center;
+    margin-bottom: 0;
   }
 
-  .hero__art-label{
-    font-size: 3em;
+  .hero__art-label {
+    font-size: 2.5rem;
+    letter-spacing: 0.35em;
   }
 
   .hero__image-frame {
-    width: 280px;
-    height: 380px;
+    width: min(100%, 300px);
+    height: auto;
+    aspect-ratio: 3 / 4;
   }
 
   .hero__badge {
     left: auto;
-    right: -10px;
+    right: 12px;
+    bottom: 16px;
+    padding: 0.85rem 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 86px 0 2.75rem;
   }
 
-  .hero__deco {
+  .hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .hero__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero__stats {
+    gap: 0.9rem 1.25rem;
+  }
+
+  .hero__stat-divider {
     display: none;
+  }
+
+  .hero__stat {
+    min-width: 82px;
+  }
+
+  .hero__stat-num {
+    font-size: 1.5rem;
+  }
+
+  .hero__frame-deco--tl {
+    top: -8px;
+    left: -8px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .hero__frame-deco--br {
+    bottom: -8px;
+    right: -8px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .hero__art-label {
+    font-size: 2rem;
+    letter-spacing: 0.28em;
+  }
+
+  .hero__badge-main {
+    font-size: 1.15rem;
   }
 }

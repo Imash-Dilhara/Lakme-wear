@@ -372,6 +372,7 @@
 @media (max-width: 1200px) {
     .admin-workspace-body {
         grid-template-columns: 1fr;
+        gap: 1.5rem;
     }
 
     .selected-content-box {
@@ -409,7 +410,7 @@
         top: 0;
         width: 100%;
         height: auto;
-        padding: 0.9rem 1.25rem;
+        padding: 0.85rem 1.15rem;
         border-right: none;
         border-bottom: 1px solid rgba(201, 168, 76, 0.25);
     }
@@ -419,8 +420,8 @@
     }
 
     .admin-category-panel-box h1 {
-        font-size: 1.5rem;
-        letter-spacing: 0.25em;
+        font-size: 1.45rem;
+        letter-spacing: 0.24em;
     }
 
     .hamburger {
@@ -436,9 +437,10 @@
     }
 
     .category-link-box.show {
-        max-height: 420px;
+        max-height: 70vh;
+        overflow-y: auto;
         opacity: 1;
-        padding-top: 1rem;
+        padding-top: 0.85rem;
     }
 
     .admin-sidebar-footer {
@@ -457,9 +459,63 @@
 
     .admin-topbar {
         position: static;
+        flex-wrap: wrap;
+        padding: 0.9rem 1.1rem;
+    }
+
+    .admin-topbar-heading {
+        font-size: 1.35rem;
+    }
+
+    .admin-workspace-body {
+        padding: 1.1rem 1rem 2rem;
+        gap: 1.25rem;
+    }
+
+    .admin-category-content-box {
+        gap: 1.25rem;
     }
 
     .admin-section-card {
-        padding: 1.35rem 1.2rem;
+        padding: 1.25rem 1.1rem;
+        scroll-margin-top: 76px;
+    }
+
+    .admin-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+        margin-bottom: 1.15rem;
+        padding-bottom: 0.85rem;
+    }
+
+    .admin-section-title {
+        font-size: 1.5rem;
+    }
+
+    .selected-content-box {
+        padding: 1.2rem 1.1rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .admin-workspace-body {
+        padding: 0.9rem 0.75rem 1.75rem;
+    }
+
+    .admin-section-card {
+        padding: 1.05rem 0.9rem;
+    }
+
+    .admin-topbar {
+        padding: 0.75rem 0.85rem;
+    }
+
+    .admin-topbar-heading {
+        font-size: 1.22rem;
+    }
+
+    .admin-section-title {
+        font-size: 1.35rem;
     }
 }

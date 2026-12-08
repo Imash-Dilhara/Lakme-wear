@@ -198,6 +198,11 @@
         grid-template-columns: 1fr;
     }
 
+    .design-details-box input,
+    .design-details-box select {
+        font-size: 16px;
+    }
+
     .design-details-box .btn-box {
         flex-direction: column-reverse;
         align-items: stretch;

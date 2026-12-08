@@ -169,3 +169,16 @@
     border-color: #9e3a2b;
     color: var(--color-white);
 }
+
+@media (max-width: 600px) {
+    .edited-content-box input,
+    .edited-content-box select {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 380px) {
+    .button-box {
+        grid-template-columns: 1fr;
+    }
+}
