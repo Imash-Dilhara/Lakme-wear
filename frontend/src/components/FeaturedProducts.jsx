@@ -1,60 +1,53 @@
 import './FeaturedProducts.css';
 import { useState, useRef, useEffect } from 'react';
+import axios from 'axios';
 
-const PRODUCTS = [
-  {
-    id: 1,
-    name: 'Ivory Silk Gown',
-    category: 'Casual Wear',
-    price: 24800,
-    badge: 'New',
-    gradient: 'linear-gradient(145deg, #f7f0e6 0%, #e8d9c0 50%, #d4bc95 100%)',
-    src: './test1.png',
-  },
-  {
-    id: 2,
-    name: 'Cream Blazer Set',
-    category: 'Office Wear',
-    price: 18500,
-    badge: 'Best Seller',
-    gradient: 'linear-gradient(145deg, #f0ece2 0%, #ddd5c0 50%, #c4b898 100%)',
-    src: './test2.png',
-  },
-  // {
-  //   id: 3,
-  //   name: 'Midnight Gown',
-  //   category: 'Casual Wear',
-  //   price: 32000,
-  //   badge: 'Limited',
-  //   gradient: 'linear-gradient(145deg, #2c2c2c 0%, #1a1a1a 50%, #0d0d0d 100%)',
-  // },
-  // {
-  //   id: 4,
-  //   name: 'Pearl Midi Dress',
-  //   category: 'Party Wear',
-  //   price: 16900,
-  //   badge: null,
-  //   gradient: 'linear-gradient(145deg, #faf5ec 0%, #ede3cc 50%, #daccb0 100%)',
-  // },
-];
-
+const api_url = import.meta.env.VITE_API_URL;
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 
+const resolveImageSrc = (image) => {
+  if (!image) return '';
+  if (image.startsWith('/uploads/')) return `${api_url}${image}`;
+  return image;
+};
+
 export default function FeaturedProducts() {
+  const [products,     setProducts]     = useState([]);
+  const [categories,   setCategories]   = useState([]);
+  const [loading,      setLoading]      = useState(true);
   const [wishlist,     setWishlist]     = useState([]);
   const [activeFilter, setActiveFilter] = useState('All');
   const [quickView,    setQuickView]    = useState(null);
   const sectionRef = useRef(null);
 
-  const filters = ['All', 'Casual Wear' , 'Party Wear' ,  'Office Wear' ];
+  useEffect(() => {
+    const fetchCatalog = async () => {
+      try {
+        const [designRes, catRes] = await Promise.all([
+          axios.get(`${api_url}/api/getAll-design`),
+          axios.get(`${api_url}/api/getAll-category`),
+        ]);
+        setProducts(Array.isArray(designRes.data) ? designRes.data : []);
+        setCategories(Array.isArray(catRes.data) ? catRes.data : []);
+      } catch (e) {
+        console.error('Failed to load storefront catalog:', e);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCatalog();
+  }, []);
+
+  const filters = ['All', ...categories.map((c) => c.type)];
 
   const filtered = activeFilter === 'All'
-    ? PRODUCTS
-    : PRODUCTS.filter(p => p.category === activeFilter);
+    ? products
+    : products.filter((p) => p.type === activeFilter);
 
   const toggleWishlist = (id) => {
-    setWishlist(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    setWishlist((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
@@ -62,7 +55,7 @@ export default function FeaturedProducts() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach(entry => {
+        entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('visible');
           }
@@ -72,9 +65,9 @@ export default function FeaturedProducts() {
     );
 
     const cards = sectionRef.current?.querySelectorAll('.reveal');
-    cards?.forEach(el => observer.observe(el));
+    cards?.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [filtered]);
+  }, [filtered, loading]);
 
   return (
     <section className="products" id="products" ref={sectionRef} aria-label="Featured products">
@@ -88,7 +81,7 @@ export default function FeaturedProducts() {
 
         {/* Filter bar */}
         <div className="products__filters reveal" role="group" aria-label="Filter products">
-          {filters.map(f => (
+          {filters.map((f) => (
             <button
               key={f}
               id={`filter-${f.toLowerCase().replace(/\s+/g, '-')}`}
@@ -101,82 +94,106 @@ export default function FeaturedProducts() {
         </div>
 
         {/* Grid */}
-        <div className="products__grid">
-          {filtered.map((product, i) => (
-            <article
-              key={product.id}
-              className="product-card reveal"
-              style={{ transitionDelay: `${i * 0.1}s` }}
-              aria-label={product.name}
-            >
-              {/* Image area */}
-              <div className="product-card__image-wrap">
-                <div
-                  className="product-card__image"
-                  style={{ background: product.gradient }}
-                  aria-hidden="true"
+        {loading ? (
+          <div className="products__empty">
+            <p>Loading collection...</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="products__empty">
+            <p>
+              {activeFilter === 'All'
+                ? 'No designs available yet. Check back soon for our latest arrivals.'
+                : `No designs found in "${activeFilter}" yet.`}
+            </p>
+          </div>
+        ) : (
+          <div className="products__grid">
+            {filtered.map((product, i) => {
+              const hasBadge = product.banner && product.banner !== 'None';
+              const badgeClass = hasBadge
+                ? product.banner.toLowerCase().replace(/\s+/g, '-')
+                : '';
+
+              return (
+                <article
+                  key={product.id}
+                  className="product-card reveal"
+                  style={{ transitionDelay: `${i * 0.08}s` }}
+                  aria-label={product.name}
                 >
-                  <img src={product.src} alt="Design Images" />
-                </div>
+                  {/* Image area */}
+                  <div className="product-card__image-wrap">
+                    <div className="product-card__image" aria-hidden="true">
+                      <img src={resolveImageSrc(product.image)} alt={product.name} />
+                    </div>
 
-                {product.badge && (
-                  <span className={`product-card__badge product-card__badge--${product.badge.toLowerCase().replace(/\s+/g, '-')}`}>
-                    {product.badge}
-                  </span>
-                )}
+                    {hasBadge && (
+                      <span className={`product-card__badge product-card__badge--${badgeClass}`}>
+                        {product.banner}
+                      </span>
+                    )}
 
-                {/* Hover overlay */}
-                <div className="product-card__overlay">
-                  <button
-                    id={`quick-view-${product.id}`}
-                    className="product-card__quick-view"
-                    onClick={() => setQuickView(product)}
-                  >
-                    Quick View
-                  </button>
-                </div>
-              </div>
-
-              {/* Info */}
-              <div className="product-card__info">
-                <span className="product-card__category">{product.category}</span>
-                <h3 className="product-card__name">{product.name}</h3>
-                <div className="product-card__bottom">
-                  <span className="product-card__price">
-                    Rs. {product.price.toLocaleString()}
-                  </span>
-                  <div className="product-card__actions">
-                    <button
-                      id={`wishlist-${product.id}`}
-                      className={`product-card__wish ${wishlist.includes(product.id) ? 'active' : ''}`}
-                      aria-label={`${wishlist.includes(product.id) ? 'Remove from' : 'Add to'} wishlist`}
-                      onClick={() => toggleWishlist(product.id)}
-                    >
-                      <HeartIcon filled={wishlist.includes(product.id)} />
-                    </button>
-                    <button
-                      id={`add-cart-${product.id}`}
-                      className="product-card__cart-btn"
-                      aria-label={`Add ${product.name} to cart`}
-                    >
-                      Add to Cart
-                    </button>
+                    {/* Hover overlay */}
+                    <div className="product-card__overlay">
+                      <button
+                        id={`quick-view-${product.id}`}
+                        className="product-card__quick-view"
+                        onClick={() => setQuickView(product)}
+                      >
+                        Quick View
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+
+                  {/* Info */}
+                  <div className="product-card__info">
+                    <span className="product-card__category">{product.type || 'Collection'}</span>
+                    <h3 className="product-card__name">{product.name}</h3>
+                    <div className="product-card__bottom">
+                      <span className="product-card__price">
+                        Rs. {Number(product.price).toLocaleString()}
+                      </span>
+                      <div className="product-card__actions">
+                        <button
+                          id={`wishlist-${product.id}`}
+                          className={`product-card__wish ${wishlist.includes(product.id) ? 'active' : ''}`}
+                          aria-label={`${wishlist.includes(product.id) ? 'Remove from' : 'Add to'} wishlist`}
+                          onClick={() => toggleWishlist(product.id)}
+                        >
+                          <HeartIcon filled={wishlist.includes(product.id)} />
+                        </button>
+                        <button
+                          id={`add-cart-${product.id}`}
+                          className="product-card__cart-btn"
+                          aria-label={`Add ${product.name} to cart`}
+                        >
+                          Add to Cart
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
 
         {/* View all */}
-        <div className="products__footer reveal">
-          <a href="#" id="view-all-btn" className="btn">
-            View All Pieces
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </a>
-        </div>
+        {activeFilter !== 'All' && (
+          <div className="products__footer reveal">
+            <button
+              type="button"
+              id="view-all-btn"
+              className="btn"
+              onClick={() => setActiveFilter('All')}
+            >
+              View All Pieces
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Quick view modal */}
@@ -200,21 +217,25 @@ function QuickViewModal({ product, onClose }) {
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={`Quick view: ${product.name}`} onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button id="modal-close-btn" className="modal__close" aria-label="Close" onClick={onClose}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
 
-        <div className="modal__image" style={{ background: product.gradient }} aria-hidden="true">
-          <span className="product-card__brand-mark">L</span>
+        <div className="modal__image">
+          {product.image ? (
+            <img src={resolveImageSrc(product.image)} alt={product.name} />
+          ) : (
+            <span className="product-card__brand-mark">L</span>
+          )}
         </div>
 
         <div className="modal__info">
-          <p className="section-subheading">{product.category}</p>
+          <p className="section-subheading">{product.type || 'Collection'}</p>
           <h3 className="modal__name">{product.name}</h3>
-          <p className="modal__price">Rs. {product.price.toLocaleString()}</p>
+          <p className="modal__price">Rs. {Number(product.price).toLocaleString()}</p>
 
           <p className="modal__desc">
             A masterpiece of craftsmanship, this {product.name.toLowerCase()} is woven from the
@@ -224,7 +245,7 @@ function QuickViewModal({ product, onClose }) {
           <div className="modal__sizes">
             <p className="modal__sizes-label">Select Size</p>
             <div className="modal__sizes-grid">
-              {SIZES.map(s => (
+              {SIZES.map((s) => (
                 <button
                   key={s}
                   id={`size-${s}-${product.id}`}

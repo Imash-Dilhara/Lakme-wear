@@ -78,10 +78,17 @@
 .product-card__image {
   width: 100%;
   height: 100%;
+  background: var(--color-cream);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: transform var(--transition-slow);
+}
+
+.product-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .product-card:hover .product-card__image {
@@ -106,12 +113,30 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   padding: 0.3rem 0.7rem;
+  background: var(--color-charcoal);
   color: var(--color-white);
 }
 
-.product-card__badge--new       { background: var(--color-gold); }
-.product-card__badge--best-seller { background: var(--color-charcoal); }
-.product-card__badge--limited   { background: #8b0000; }
+.product-card__badge--new             { background: var(--color-gold); }
+.product-card__badge--best-seller     { background: var(--color-charcoal); }
+.product-card__badge--limited,
+.product-card__badge--limited-edition,
+.product-card__badge--sold-out        { background: #8b0000; }
+.product-card__badge--discount,
+.product-card__badge--clearance       { background: var(--color-gold-dark); }
+
+/* Empty / Loading State */
+.products__empty {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  margin-bottom: 2rem;
+  border: 1px dashed var(--color-gold-light);
+  background: var(--color-white);
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
 
 /* Hover overlay */
 .product-card__overlay {
@@ -295,9 +320,17 @@
 
 .modal__image {
   aspect-ratio: 3/4;
+  background: var(--color-cream);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.modal__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .modal__info {

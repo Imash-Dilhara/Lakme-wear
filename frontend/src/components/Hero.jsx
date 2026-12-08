@@ -1,8 +1,17 @@
 import './Hero.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import axios from 'axios';
+
+const api_url = import.meta.env.VITE_API_URL;
 
 export default function Hero() {
   const textRef = useRef(null);
+  const [fromDB, setFromDB] = useState({
+    exclusiveDesign: 0,
+    collection: 0,
+    happyClient: '2k',
+  });
+  const [heroImage, setHeroImage] = useState('/test2.png');
 
   useEffect(() => {
     const el = textRef.current;
@@ -10,14 +19,29 @@ export default function Hero() {
     setTimeout(() => el.classList.add('hero__content--visible'), 100);
   }, []);
 
-  const fromDB = {
-    exclusiveDesign: 500,
-    collection:20,
-    happyClient:'2k'
-  };
+  useEffect(() => {
+    const fetchHeroData = async () => {
+      try {
+        const [statsRes, designRes] = await Promise.all([
+          axios.get(`${api_url}/api/dashboard-stats`),
+          axios.get(`${api_url}/api/getAll-design`),
+        ]);
+        setFromDB((prev) => ({
+          ...prev,
+          exclusiveDesign: statsRes.data?.totalDesigns ?? 0,
+          collection: statsRes.data?.totalCategories ?? 0,
+        }));
+        if (Array.isArray(designRes.data) && designRes.data.length > 0 && designRes.data[0].image) {
+          const img = designRes.data[0].image;
+          setHeroImage(img.startsWith('/uploads/') ? `${api_url}${img}` : img);
+        }
+      } catch (e) {
+        console.error('Failed to load hero stats:', e);
+      }
+    };
 
-  //Add new design image
-  const New_Design = "./test2.png";
+    fetchHeroData();
+  }, []);
 
   return (
     <section className="hero" id="hero" aria-label="Hero banner">
@@ -76,7 +100,7 @@ export default function Hero() {
         <div className="hero__visual">
           <div className="hero__image-frame">
             <div className="hero__image-inner">
-              <img src={New_Design} alt="Test Image" />
+              <img src={heroImage} alt="Latest LAKME Design" />
               {/* Gradient art panel instead of real image */}
               <div className="hero__art-panel" aria-hidden="true">
                 <div className="hero__art-overlay" />

@@ -196,6 +196,12 @@
   overflow: hidden;
 }
 
+.hero__image-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Art panel (gradient art when no real image) */
 .hero__art-panel {
   width: 100%;
