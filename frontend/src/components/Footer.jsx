@@ -15,8 +15,10 @@ const SOCIALS = [
   { label: 'Whatsapp', href: '#', icon: <WhatsAppIcon /> },
 ];
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export default function Footer() {
-  const year = new Date().getFullYear();
+  const year = CURRENT_YEAR;
 
   return (
     <footer className="footer" id="about" role="contentinfo">
@@ -78,7 +80,7 @@ export default function Footer() {
             </li>
             <li>
               <span className="footer__contact-label">Email</span>
-              <a href="mailto:hello@lakme.lk" className="footer__nav-link">Lakmewear@gmail.com</a>
+              <a href="mailto:Lakmewear@gmail.com" className="footer__nav-link">Lakmewear@gmail.com</a>
             </li>
             <li>
               <span className="footer__contact-label">Phone</span>

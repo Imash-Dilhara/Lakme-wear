@@ -37,35 +37,37 @@ export default function EditPanel({setSelectedDesign , selectedDesign}){
     }
 
     return <div className='edited-content-box'>
-        <label>Design name : </label>
+        <label htmlFor="edit-designName">Design name : </label>
         <input 
+            id="edit-designName"
+            name="name"
             type="text" 
             value={selectedDesign.name}
             onChange={handleChanges}
         />
         <br />
 
-        <label htmlFor="designcategory">Design Type : </label>
+        <label htmlFor="edit-designType">Design Type : </label>
         <select 
-            name="designType" 
-            id="designType" 
+            name="type" 
+            id="edit-designType" 
             value={selectedDesign.type}
             onChange={handleChanges}>
             {typeOfWear.map((type) => (
                 <option 
-                name='designType' 
-                key={type.id} 
-                value={type.value}
-            >{type.value}
-            </option>
+                    key={type.id} 
+                    value={type.value}
+                >{type.value}
+                </option>
             ))}
         </select>
         <br />
 
-        <label htmlFor="price">Price : </label>
+        <label htmlFor="edit-price">Price : </label>
         <div>
             <span>Rs. </span>
             <input 
+                id="edit-price"
                 name='price' 
                 type="number" 
                 value={selectedDesign.price}
@@ -74,15 +76,15 @@ export default function EditPanel({setSelectedDesign , selectedDesign}){
         </div>
         <br />
 
-        <label htmlFor="banner">Banner : </label>
+        <label htmlFor="edit-banner">Banner : </label>
         <select 
             name="banner" 
-            id="banner"
+            id="edit-banner"
             value={selectedDesign.banner}
             onChange={handleChanges}
         >
-            {banner.map((banner) => (
-                <option key={banner.id} value={banner.banner}>{banner.banner}</option>
+            {banner.map((b) => (
+                <option key={b.id} value={b.banner}>{b.banner}</option>
             ))}
         </select><br />
 

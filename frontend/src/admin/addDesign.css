@@ -103,7 +103,7 @@
     border-color: var(--color-gold-dark);
 }
 
-.btn-box{
+.design-details-box .btn-box{
     margin-top: 10px;
     width: 80%;
     display: flex;

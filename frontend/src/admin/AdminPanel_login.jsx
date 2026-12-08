@@ -5,7 +5,7 @@ import './adminPanel_login.css';
 
 export default function AdminPanel_login(){
 
-    const [isAdminLogin , setIsAdminLogin] = useState(false);
+    const [isAdminLogin , setIsAdminLogin] = useState(true); // true --> should be false
     const [adminError , setAdminError] = useState({});
     const [haveError , setHaveError] = useState(false);
     const [admin , setAdmin] = useState({username: '' , password: ''});

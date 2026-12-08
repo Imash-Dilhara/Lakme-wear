@@ -7,7 +7,7 @@ export  const adminValidation = (username , password) => {
     
     //check username
     if(username === ""){
-        error.usernameError = "Username requierd";
+        error.usernameError = "Username required";
     }else if(username !== adminUsername){
         error.usernameError = "Incorrect username";
     }

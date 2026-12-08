@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import './dashboard.css';
 
 const designsItems = [
-    {id:1 , image: './test1.png' , name: 'Ivory Silk Gown' , price: 2400, type: 'Casual Wear' , banner: 'NEW'},
-    {id:2 , image: './test2.png' , name: 'Cream Blazer Set' , price: 3500, type: 'Office Wear' , banner: 'BEST SELLER'},
+    {id:1 , image: '/test1.png' , name: 'Ivory Silk Gown' , price: 2400, type: 'Casual Wear' , banner: 'NEW'},
+    {id:2 , image: '/test2.png' , name: 'Cream Blazer Set' , price: 3500, type: 'Office Wear' , banner: 'BEST SELLER'},
 ];
 
 export default function Dashboard({onDesignSelect , selectedDesign}){

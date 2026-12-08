@@ -27,8 +27,8 @@ export default function AddDesignCategory(){
     const handleCategory = async() => {
         if(addingType.trim() !== ''){
             try{
-                const addCategory = await axios.post(`${api_url}/api/add-category` , {
-                    categoryName: addingType
+                await axios.post(`${api_url}/api/add-category` , {
+                    typeName: addingType.trim()
                 });
                 setAddingType('');
 
@@ -36,7 +36,7 @@ export default function AddDesignCategory(){
                 setTypes(getAll.data);
             }catch(e){
                 console.error(e);
-                alert('Some error to upload to DB!')
+                alert('Some error to upload to DB!');
             }
         }
     }
@@ -48,13 +48,13 @@ export default function AddDesignCategory(){
                 const response = await axios.delete(`${api_url}/api/remove-category/${type_id}`);
 
                 if(response.data.success){
-                    const updateTypes = types.filter((item) =>  item !== type_id);
+                    const updateTypes = types.filter((item) => item.id !== type_id);
                     setTypes(updateTypes);
                 }
             }
         }catch(e){
             console.error('Remove Category : ',e);
-            alert("Faild remove category!");
+            alert("Failed to remove category!");
         }
     }
 
@@ -74,8 +74,8 @@ export default function AddDesignCategory(){
         </div>
 
         <div className="category-content-box">
-            {types.map((type , index) => (
-                <div key={index} className="type-box">
+            {types.map((type) => (
+                <div key={type.id} className="type-box">
                     <div className="type-content-box">{type.type}</div>
                     <p onClick={() => handleRemoveCategory(type.id)}>X</p>
                 </div>

@@ -43,7 +43,7 @@
     letter-spacing: 1px;
 }
 
-.btn-box{
+.add-design-to-editpanel-main-box .btn-box{
     width: 100%;
     display: flex;
     gap: 20px;

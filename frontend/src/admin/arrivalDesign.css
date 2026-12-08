@@ -40,17 +40,39 @@
     display: none;
 }
 
-.arrival-design-content-box button{
-    width: 30%;
+.arrival-design-content-box .btn-box{
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.arrival-design-content-box .btn-box button{
     padding: 5px ;
-    background-color: var(--color-gold);
     color: white;
     border-radius: 5px;
     margin-top: 20px;
     transition: 0.4s;
 }
 
-.arrival-design-content-box button:hover{
+.submitBtn{
+    background-color: var(--color-gold);
+    width: 30%;
+}
+
+.clearBtn{
+    background-color: rgba(70, 0, 0, 0.687);
+    width: 20%;
+}
+
+.clearBtn:hover{
+    background-color: rgba(66, 0, 0, 0.902);
+    letter-spacing: 2px;
+    box-shadow: var(--shadow-strong);
+}
+
+.submitBtn:hover{
     background-color: var(--color-gold-dark);
     box-shadow: var(--shadow-strong);
     letter-spacing: 1px;

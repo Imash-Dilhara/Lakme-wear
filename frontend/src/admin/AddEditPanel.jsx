@@ -25,7 +25,7 @@ export default function AddEditPanel({addDesign , setAddDesign}) {
                 <p>Design name : <span>{item.designName}</span></p>
                 <p>Price : <span>Rs.{item.price}</span></p>
                 <p>Category : <span>{item.designType}</span></p>
-                <p>Design name : <span>{item.designBanner}</span></p>
+                <p>Banner : <span>{item.designBanner}</span></p>
             </div>
             <div className="remove-btn-box">
                 <button onClick={() => handleRemoveDesign(index)}>Remove</button>

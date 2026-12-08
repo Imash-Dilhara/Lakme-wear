@@ -1,4 +1,4 @@
-import { useState , useEffect } from 'react';
+import { useState } from 'react';
 
 import Navbar       from './components/Navbar';
 import Hero         from './components/Hero';
@@ -9,15 +9,12 @@ import Testimonials from './components/Testimonials';
 import Newsletter   from './components/Newsletter';
 import Footer       from './components/Footer';
 import AdminPanel_login from './admin/AdminPanel_login';
+
 export default function App() {
-  const [pathname , setPathname] = useState('/');
+  const [pathname] = useState(() => window.location.pathname.replace(/\/+$/, '') || '/');
 
-  useEffect(() => {
-    setPathname(window.location.pathname);
-  },[]);
-
-  if(pathname === '/admin'){
-    return <AdminPanel_login/>;
+  if (pathname === '/admin') {
+    return <AdminPanel_login />;
   }
 
   return (

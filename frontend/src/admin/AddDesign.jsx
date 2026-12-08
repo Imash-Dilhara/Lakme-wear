@@ -1,14 +1,15 @@
 import './addDesign.css';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 const banners = ['NEW' , 'BEST SELLER' , 'DISCOUNT' , 'SOLD OUT' , 'LIMITED EDITION' , 'TRENDING' , 'PRE-ORDER' , 'RESTOCKED' , 'CLEARANCE' , 'ONLY A FEW LEFT'];
-const designTypes = ['Casual Wear' , 'Party Wear' , 'Office Wear' , 'Formal Wear' , 'Sports Wear' , 'Lounge Wear' , 'Maternty Wear'];
+const designTypes = ['Casual Wear' , 'Party Wear' , 'Office Wear' , 'Formal Wear' , 'Sports Wear' , 'Lounge Wear' , 'Maternity Wear'];
 
 export default function AddDesign({addDesign , setAddDesign}){
 
-    const [uplaodImage , setUploadImage] = useState(null);
+    const [uploadImage , setUploadImage] = useState(null);
     const [previewURL , setPreviewURL] = useState(null);
+    const fileInputRef = useRef(null);
     const [addDesignDetails , setAddDesignDetails] = useState({
         designName: '',
         price: 0.00,
@@ -17,6 +18,22 @@ export default function AddDesign({addDesign , setAddDesign}){
         imageFile: null,
         url: null,
     });
+
+    const resetForm = () => {
+        setUploadImage(null);
+        setPreviewURL(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        setAddDesignDetails({
+            designName: '',
+            price: 0.00,
+            designType: designTypes[0],
+            designBanner: 'None',
+            imageFile: null,
+            url: null,
+        });
+    };
 
     const handleUploadImage = (e) => {
         if(e.target.files && e.target.files[0]){
@@ -40,25 +57,16 @@ export default function AddDesign({addDesign , setAddDesign}){
     }
 
     const handleClearBtn = () => {
-        setUploadImage(null);
-        setPreviewURL(null);
-        setAddDesign(null);
-        setAddDesignDetails({designName: '' , price: 0.00 , designType: designTypes[0] , designBanner: 'None',});
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+        }
+        resetForm();
     }
 
     const handleAddDesign = () => {
-        if(addDesignDetails.designName.trim() !== '' && addDesignDetails.price !== 0.00 && uplaodImage){
+        if(addDesignDetails.designName.trim() !== '' && Number(addDesignDetails.price) > 0 && uploadImage){
             setAddDesign([...addDesign , addDesignDetails]);
-            setAddDesignDetails({
-                designName: '',
-                price: 0.00,
-                designType: designTypes[0],
-                designBanner: 'None',
-                imageFile: null,
-                url:null,
-            });
-            setUploadImage(null);
-            setPreviewURL(null);
+            resetForm();
         }
     }
 
@@ -77,10 +85,12 @@ export default function AddDesign({addDesign , setAddDesign}){
                         boxShadow: previewURL ? `var(--shadow-strong)` : ''
                     }}
                     >
-                        {uplaodImage ? uplaodImage.name : 'Upload New Design'}
+                        {uploadImage ? uploadImage.name : 'Upload New Design'}
                     </label>
                 <input 
+                    ref={fileInputRef}
                     type="file"
+                    accept="image/*"
                     id='uploadDesignImage'
                     name='uploadDesignImage'
                     onChange={handleUploadImage} />                
@@ -132,7 +142,7 @@ export default function AddDesign({addDesign , setAddDesign}){
                         id="designBanner"
                         value={addDesignDetails.designBanner}
                         onChange={handleChangeDesignDetails}>
-                        <option value="none">None</option>
+                        <option value="None">None</option>
                         {banners.map((banner , index) => (
                             <option key={index} value={banner}>{banner}</option>
                         ))}
