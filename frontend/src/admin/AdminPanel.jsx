@@ -1,83 +1,178 @@
-import './adminPanel.css'
+import './adminPanel.css';
 import Dashboard from './Dashboard';
 import ArrivalDesign from './ArrivalDesign';
 import AddDesignCategory from './AddDesignCategory';
 import AddDesign from './AddDesign';
 import About from './AboutDetails';
-
-import { useState } from 'react';
 import EditPanel from './EditPanel';
 import AddEditPanel from './AddEditPanel';
 
-export default function AdminPanel(){
+import { useState } from 'react';
 
-    const [activeCategory , setActiveCategory] = useState('Dashboard');
-    const [menuOpen , setMenuOpen] = useState(false);
-    const [selectedDesign , setSelectedDesign] = useState(null);
-    const [addDesign , setAddDesign] = useState([]);
+export default function AdminPanel() {
+
+    const [activeCategory, setActiveCategory] = useState('Dashboard');
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [selectedDesign, setSelectedDesign] = useState(null);
+    const [addDesign, setAddDesign] = useState([]);
 
     const categoryItems = [
-        {id: 1 , name: 'Dashboard' , link: '#dashboard'},
-        {id: 2 , name: 'New Arrival Design' , link: '#arrival-design'},
-        {id: 3 , name: 'Add Design Category' , link: '#design-category'},
-        {id: 4 , name: 'Add Design' , link: '#addNew-design'},
-        {id: 5 , name: 'About Details' , link: '#about-details'},
+        { id: 1, name: 'Dashboard', link: '#dashboard', icon: <GridIcon /> },
+        { id: 2, name: 'New Arrival Design', link: '#arrival-design', icon: <SparkIcon /> },
+        { id: 3, name: 'Add Design Category', link: '#design-category', icon: <TagIcon /> },
+        { id: 4, name: 'Add Design', link: '#addNew-design', icon: <UploadIcon /> },
+        { id: 5, name: 'About Details', link: '#about-details', icon: <InfoIcon /> },
     ];
 
-    return <div className="admin-panel-main-box">
-        <div className="admin-category-panel-box">
-            <div className="admin-panel-header">
-                <h1>LAKME</h1>
-                <div
-                    className={menuOpen ? 'hamburger open' : 'hamburger'}
-                    onClick={() => setMenuOpen(!menuOpen)}
-                >
-                    <span></span>
-                    <span></span>
-                    <span></span>
+    const inspectorMode = selectedDesign
+        ? 'Editing'
+        : addDesign.length > 0
+            ? `${addDesign.length} Queued`
+            : 'Idle';
+
+    return (
+        <div className="admin-panel-main-box">
+            {/* Sidebar Navigation */}
+            <aside className="admin-category-panel-box">
+                <div className="admin-panel-header">
+                    <div className="admin-brand-block">
+                        <h1>LAKME</h1>
+                        <span className="admin-brand-sub">Studio Admin</span>
+                    </div>
+                    <button
+                        type="button"
+                        aria-label="Toggle navigation menu"
+                        className={menuOpen ? 'hamburger open' : 'hamburger'}
+                        onClick={() => setMenuOpen(!menuOpen)}
+                    >
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+
+                <hr />
+
+                <nav className={menuOpen ? 'category-link-box show' : 'category-link-box'} aria-label="Admin sections">
+                    <span className="admin-nav-label">Management</span>
+                    {categoryItems.map((item) => (
+                        <a
+                            key={item.id}
+                            onClick={() => {
+                                setActiveCategory(item.name);
+                                setMenuOpen(false);
+                            }}
+                            className={activeCategory === item.name ? 'active' : ''}
+                            href={item.link}
+                        >
+                            {item.icon}
+                            <span>{item.name}</span>
+                        </a>
+                    ))}
+                </nav>
+
+                <div className={menuOpen ? 'admin-sidebar-footer show' : 'admin-sidebar-footer'}>
+                    <a href="/" className="admin-store-link">
+                        View Storefront ↗
+                    </a>
+                </div>
+            </aside>
+
+            {/* Main Workspace */}
+            <div className="admin-workspace-shell">
+                <header className="admin-topbar">
+                    <div className="admin-topbar-title">
+                        <span className="admin-topbar-eyebrow">LAKME Luxury Fashion</span>
+                        <h2 className="admin-topbar-heading">{activeCategory}</h2>
+                    </div>
+                    <div className="admin-topbar-meta">
+                        {addDesign.length > 0 && (
+                            <span className="admin-slot-pill">
+                                {addDesign.length} {addDesign.length === 1 ? 'Design' : 'Designs'} in Slot
+                            </span>
+                        )}
+                    </div>
+                </header>
+
+                <div className="admin-workspace-body">
+                    <main className="admin-category-content-box">
+                        <Dashboard onDesignSelect={setSelectedDesign} selectedDesign={selectedDesign} />
+                        <ArrivalDesign />
+                        <AddDesignCategory />
+                        <AddDesign addDesign={addDesign} setAddDesign={setAddDesign} />
+                        <About />
+                    </main>
+
+                    <aside className="selected-content-box" aria-label="Design inspector">
+                        <div className="inspector-header">
+                            <h3>{selectedDesign ? 'Edit Design' : addDesign.length > 0 ? 'Upload Queue' : 'Inspector'}</h3>
+                            <span className="inspector-badge">{inspectorMode}</span>
+                        </div>
+
+                        {selectedDesign ? (
+                            <EditPanel setSelectedDesign={setSelectedDesign} selectedDesign={selectedDesign} />
+                        ) : addDesign.length !== 0 ? (
+                            <AddEditPanel addDesign={addDesign} setAddDesign={setAddDesign} />
+                        ) : (
+                            <div className="selected-design">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                                    <path d="M9 3v18M14 9h3M14 13h3" />
+                                </svg>
+                                <p>Select a design from the catalog to edit its details, or upload new pieces to review them here.</p>
+                            </div>
+                        )}
+                    </aside>
                 </div>
             </div>
-
-            <hr />
-
-            <div className={menuOpen ? 'category-link-box show' : 'category-link-box'}>
-                {categoryItems.map((item) => (
-                    <a
-                        key={item.id}
-                        onClick={() => {
-                            setActiveCategory(item.name);
-                            setMenuOpen(false);
-                        }}
-                        className={activeCategory === item.name ? 'active' : ''}
-                        href={item.link}
-                    >{item.name}</a>
-                ))}
-            </div>
-
         </div>
-        <div className="admin-category-content-box">
-                <Dashboard onDesignSelect={setSelectedDesign} selectedDesign={selectedDesign}/>
-                <ArrivalDesign />
-                <AddDesignCategory />
-                <AddDesign addDesign={addDesign} setAddDesign={setAddDesign} />
-                <About />
-        </div>
+    );
+}
 
-        <div className="wall-line-box">
-            <hr className='wall-line'/>
-        </div>
+function GridIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+    );
+}
 
-        <div className="selected-content-box">
-            <h3>Edit Slide</h3>
-            {selectedDesign ? (
-                <EditPanel setSelectedDesign={setSelectedDesign} selectedDesign={selectedDesign}/>
-            ):addDesign.length !== 0 ? (
-                <AddEditPanel addDesign={addDesign} setAddDesign={setAddDesign}/>
-            ) : (
-                <div className="selected-design">
-                    <p>No products yet. Select designs or Upload an designs and add your first piece</p>
-                </div>
-            )}
-        </div>
-    </div>
+function SparkIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z" />
+        </svg>
+    );
+}
+
+function TagIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" />
+            <circle cx="7" cy="7" r="1.5" fill="currentColor" />
+        </svg>
+    );
+}
+
+function UploadIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+    );
+}
+
+function InfoIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <circle cx="12" cy="8" r="0.8" fill="currentColor" />
+        </svg>
+    );
 }

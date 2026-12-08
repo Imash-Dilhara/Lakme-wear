@@ -2,15 +2,15 @@ import './addDesign.css';
 
 import { useState, useRef } from 'react';
 
-const banners = ['NEW' , 'BEST SELLER' , 'DISCOUNT' , 'SOLD OUT' , 'LIMITED EDITION' , 'TRENDING' , 'PRE-ORDER' , 'RESTOCKED' , 'CLEARANCE' , 'ONLY A FEW LEFT'];
-const designTypes = ['Casual Wear' , 'Party Wear' , 'Office Wear' , 'Formal Wear' , 'Sports Wear' , 'Lounge Wear' , 'Maternity Wear'];
+const banners = ['NEW', 'BEST SELLER', 'DISCOUNT', 'SOLD OUT', 'LIMITED EDITION', 'TRENDING', 'PRE-ORDER', 'RESTOCKED', 'CLEARANCE', 'ONLY A FEW LEFT'];
+const designTypes = ['Casual Wear', 'Party Wear', 'Office Wear', 'Formal Wear', 'Sports Wear', 'Lounge Wear', 'Maternity Wear'];
 
-export default function AddDesign({addDesign , setAddDesign}){
+export default function AddDesign({ addDesign, setAddDesign }) {
 
-    const [uploadImage , setUploadImage] = useState(null);
-    const [previewURL , setPreviewURL] = useState(null);
+    const [uploadImage, setUploadImage] = useState(null);
+    const [previewURL, setPreviewURL] = useState(null);
     const fileInputRef = useRef(null);
-    const [addDesignDetails , setAddDesignDetails] = useState({
+    const [addDesignDetails, setAddDesignDetails] = useState({
         designName: '',
         price: 0.00,
         designType: designTypes[0],
@@ -36,123 +36,149 @@ export default function AddDesign({addDesign , setAddDesign}){
     };
 
     const handleUploadImage = (e) => {
-        if(e.target.files && e.target.files[0]){
+        if (e.target.files && e.target.files[0]) {
             const file = e.target.files[0];
 
             const url = URL.createObjectURL(file);
 
             setUploadImage(file);
             setPreviewURL(url);
-            setAddDesignDetails((prev) => ({...prev , imageFile: file , url:url}));
+            setAddDesignDetails((prev) => ({ ...prev, imageFile: file, url: url }));
         }
-    }
+    };
 
     const handleChangeDesignDetails = (e) => {
-        const {name , value} = e.target;
+        const { name, value } = e.target;
 
         setAddDesignDetails(prev => ({
             ...prev,
-            [name] : value
+            [name]: value
         }));
-    }
+    };
 
     const handleClearBtn = () => {
         if (previewURL) {
             URL.revokeObjectURL(previewURL);
         }
         resetForm();
-    }
+    };
 
     const handleAddDesign = () => {
-        if(addDesignDetails.designName.trim() !== '' && Number(addDesignDetails.price) > 0 && uploadImage){
-            setAddDesign([...addDesign , addDesignDetails]);
+        if (addDesignDetails.designName.trim() !== '' && Number(addDesignDetails.price) > 0 && uploadImage) {
+            setAddDesign([...addDesign, addDesignDetails]);
             resetForm();
         }
-    }
+    };
 
-    return <div id='addNew-design' className="add-design-main-box">
-        <h1>Upload Design</h1>
-        <div className="content-box">
-            <div
-                className="image-box"
-            >
-                <label 
-                    htmlFor="uploadDesignImage"
-                    style={{backgroundImage : previewURL ?  `url(${previewURL})` : 'none' ,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        border: previewURL ? 'none' : '',
-                        boxShadow: previewURL ? `var(--shadow-strong)` : ''
-                    }}
+    return (
+        <section id="addNew-design" className="add-design-main-box admin-section-card">
+            <div className="admin-section-header">
+                <div>
+                    <p className="admin-section-eyebrow">New Piece</p>
+                    <h1 className="admin-section-title">Upload Design</h1>
+                </div>
+                <span className="admin-section-subtitle">Add pieces to the upload queue</span>
+            </div>
+
+            <div className="content-box">
+                <div className="image-box">
+                    <label
+                        htmlFor="uploadDesignImage"
+                        style={{
+                            backgroundImage: previewURL ? `url(${previewURL})` : 'none',
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                        }}
                     >
-                        {uploadImage ? uploadImage.name : 'Upload New Design'}
+                        {uploadImage ? (
+                            <span className="add-design-file-badge">{uploadImage.name}</span>
+                        ) : (
+                            <div className="add-design-upload-hint">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                                    <polyline points="17 8 12 3 7 8" />
+                                    <line x1="12" y1="3" x2="12" y2="15" />
+                                </svg>
+                                <strong>Upload Design Photo</strong>
+                                <span>Click to choose image</span>
+                            </div>
+                        )}
                     </label>
-                <input 
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    id='uploadDesignImage'
-                    name='uploadDesignImage'
-                    onChange={handleUploadImage} />                
-            </div>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        id="uploadDesignImage"
+                        name="uploadDesignImage"
+                        onChange={handleUploadImage}
+                    />
+                </div>
 
-            <div className="design-details-box">
-                {/* Design Name Field */}
-                <div className='design-info-box'>
-                    <label htmlFor="designName">Design Name</label>
-                    <span> : </span>
-                    <input 
-                        type="text" 
-                        id='designName' 
-                        name='designName' 
-                        value={addDesignDetails.designName}
-                        onChange={handleChangeDesignDetails}/>
-                </div>
-                {/* Price Field */}
-                <div className='design-info-box'>
-                    <label htmlFor="price">price (Rs.)</label>
-                    <span> : </span>
-                    <input 
-                        type="number" 
-                        id='price' 
-                        name='price' 
-                        value={addDesignDetails.price}
-                        onChange={handleChangeDesignDetails}/>
-                </div>
-                {/* Design Type */}
-                <div className='design-info-box'>
-                    <label htmlFor="designType">Design Type</label>
-                    <span> : </span>
-                    <select 
-                        name="designType" 
-                        id="designType"
-                        value={addDesignDetails.designType}
-                        onChange={handleChangeDesignDetails}>
-                        {designTypes.map((type , index) => (
-                            <option key={index} value={type}>{type}</option>
-                        ))}
-                    </select>
-                </div>
-                {/* Design Banner */}
-                <div className='design-info-box'>
-                    <label htmlFor="designBanner">Banner Type</label>
-                    <span> : </span>
-                    <select 
-                        name="designBanner" 
-                        id="designBanner"
-                        value={addDesignDetails.designBanner}
-                        onChange={handleChangeDesignDetails}>
-                        <option value="None">None</option>
-                        {banners.map((banner , index) => (
-                            <option key={index} value={banner}>{banner}</option>
-                        ))}
-                    </select>
-                </div>
-                <div className='btn-box'>
-                    <button className="clear-design-btn" onClick={handleClearBtn}>Clear</button>
-                    <button className="add-design-btn" onClick={handleAddDesign}>Add To Slot</button>
+                <div className="design-details-box">
+                    {/* Design Name Field */}
+                    <div className="design-info-box design-info-box--full">
+                        <label htmlFor="designName">Design Name</label>
+                        <input
+                            type="text"
+                            id="designName"
+                            name="designName"
+                            placeholder="e.g. Ivory Silk Evening Gown"
+                            value={addDesignDetails.designName}
+                            onChange={handleChangeDesignDetails}
+                        />
+                    </div>
+
+                    {/* Price Field */}
+                    <div className="design-info-box">
+                        <label htmlFor="price">Price (Rs.)</label>
+                        <input
+                            type="number"
+                            id="price"
+                            name="price"
+                            min="0"
+                            placeholder="e.g. 12500"
+                            value={addDesignDetails.price}
+                            onChange={handleChangeDesignDetails}
+                        />
+                    </div>
+
+                    {/* Design Type */}
+                    <div className="design-info-box">
+                        <label htmlFor="designType">Design Type</label>
+                        <select
+                            name="designType"
+                            id="designType"
+                            value={addDesignDetails.designType}
+                            onChange={handleChangeDesignDetails}
+                        >
+                            {designTypes.map((type, index) => (
+                                <option key={index} value={type}>{type}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Design Banner */}
+                    <div className="design-info-box design-info-box--full">
+                        <label htmlFor="designBanner">Banner Badge</label>
+                        <select
+                            name="designBanner"
+                            id="designBanner"
+                            value={addDesignDetails.designBanner}
+                            onChange={handleChangeDesignDetails}
+                        >
+                            <option value="None">None</option>
+                            {banners.map((banner, index) => (
+                                <option key={index} value={banner}>{banner}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="btn-box">
+                        <button type="button" className="clear-design-btn" onClick={handleClearBtn}>Clear</button>
+                        <button type="button" className="add-design-btn" onClick={handleAddDesign}>Add To Slot</button>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
+    );
 }

@@ -1,72 +1,110 @@
-.about-main-box{
-    margin-top: 20px;
-    display: flex;
-    flex-direction: column;
+/* ===========================
+   LAKME Admin – About Details
+   =========================== */
+
+.about-main-box {
     width: 100%;
-    align-items: center;
-    justify-content: center;
-    padding-bottom: 20px;
 }
 
-.about-main-box h1{
-    color: var(--color-gold);
-}
-
-.about-content-box{
-    padding: 20px 50px;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: 20px;
-}
-
-.about-details{
+.about-content-box {
     display: grid;
-    grid-template-columns: 25% 5% 60%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem 1.25rem;
+    width: 100%;
 }
 
-.about-details input{
-    padding: 5px 20px;
-    outline: none;
-    border: 1px solid var(--color-gold-light);
-    border-radius: 5px;
-    font-size: 14px;
-    transition: 0.3s;
-}
-
-.about-details input:focus , .about-details input:hover{
-    border-color: var(--color-gold-dark);
-    background-color: #e4cea037;
-}
-
-.btn-field{
+.about-details {
     display: flex;
-    gap: 20px;
-    padding: 10px 30px;
+    flex-direction: column;
+    gap: 0.4rem;
 }
 
-.save-btn , .clear-btn{
-    width: 100px;
-    padding: 5px;
-    background-color: var(--color-gold-light);
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    border-radius: 5px;
-    transition: 0.4s;
+.about-details--full {
+    grid-column: 1 / -1;
 }
 
-.clear-btn{
-    background-color: rgba(122, 2, 2, 0.619);
+.about-details label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-slate);
 }
 
-.save-btn:hover{
+.about-details input {
+    width: 100%;
+    padding: 0.72rem 0.95rem;
+    outline: none;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    color: var(--color-charcoal);
+    background-color: var(--color-ivory);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.about-details input::placeholder {
+    color: var(--color-muted);
+    font-weight: 300;
+}
+
+.about-details input:focus {
+    border-color: var(--color-gold);
+    background-color: var(--color-white);
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14);
+}
+
+.btn-field {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.save-btn,
+.clear-btn {
+    padding: 0.72rem 1.6rem;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.save-btn {
+    background-color: var(--color-charcoal);
+    color: var(--color-white);
+    border: 1px solid var(--color-charcoal);
+}
+
+.save-btn:hover {
     background-color: var(--color-gold-dark);
-    letter-spacing: 2px;
+    border-color: var(--color-gold-dark);
+    transform: translateY(-1px);
 }
 
-.clear-btn:hover{
-    background-color: rgb(95, 0, 0);
-    letter-spacing: 2px;
+.clear-btn {
+    background-color: transparent;
+    color: var(--color-slate);
+    border: 1px solid var(--color-border);
+}
+
+.clear-btn:hover {
+    border-color: #9e3a2b;
+    color: #9e3a2b;
+    background-color: rgba(158, 58, 43, 0.05);
+}
+
+@media (max-width: 600px) {
+    .about-content-box {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-field {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
 }

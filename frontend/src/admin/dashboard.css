@@ -1,55 +1,172 @@
-.dashboard-to-show-box{
+/* ===========================
+   LAKME Admin – Dashboard
+   =========================== */
+
+.dashboard-main-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: 100%;
+    scroll-margin-top: 90px;
+}
+
+/* ── KPI Stat Cards ── */
+.dashboard-to-show-box {
     width: 100%;
     display: grid;
-    grid-template-columns: 33% 33% 1fr;
-    gap: 50px;
-    padding: 25px 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
 }
 
-.dashboard-to-show-box span{
-    color: var(--color-gold);
-}
-
-.dashboard-main-box{
+.dashboard-stat-card {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--shadow-soft);
     display: flex;
-    flex-direction: column;    
-    align-items: center;
+    flex-direction: column;
+    gap: 0.4rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.dashboard-main-box h1{
-    color: var(--color-gold);
+.dashboard-stat-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--color-gold-light), var(--color-gold));
 }
 
-.dashboard-content-box{
-    width: 100%;
-    display: flex;
-    padding: 5px 15px;
-    margin-top: 10px;
-    gap: 20px;
-}
-
-.dashboard-image-box{
-    padding: 5px;
-    border: 2px dashed var(--color-gold-light);
-    cursor: pointer;
-    transition: 0.4s;
-}
-
-.dashboard-image-box.active{
-    border: 2px solid var(--color-gold-dark);
-}
-
-.dashboard-image{
-    width: 200px;
-    border-radius: 5px;
+.dashboard-stat-card:hover {
+    border-color: var(--color-gold-light);
+    transform: translateY(-2px);
     box-shadow: var(--shadow-medium);
-    transition: 0.3s;
 }
 
-.dashboard-image-box:hover{
-    border: 2px solid var(--color-gold);
+.dashboard-stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-weight: 500;
 }
 
-.dashboard-image-box:hover .dashboard-image{
-    box-shadow: var(--shadow-strong);
+.dashboard-stat-value {
+    font-family: var(--font-display);
+    font-size: 2.35rem;
+    font-weight: 500;
+    color: var(--color-charcoal);
+    line-height: 1.1;
+}
+
+.dashboard-stat-value span {
+    color: var(--color-gold);
+}
+
+/* ── Catalog Grid Card ── */
+.dashboard-content-box {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1.25rem;
+}
+
+.dashboard-image-box {
+    background-color: var(--color-ivory);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.dashboard-image-box:hover {
+    border-color: var(--color-gold);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-medium);
+}
+
+.dashboard-image-box.active {
+    border-color: var(--color-gold-dark);
+    box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.35), var(--shadow-medium);
+}
+
+.dashboard-card-media {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    background-color: var(--color-cream);
+    overflow: hidden;
+}
+
+.dashboard-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-smooth);
+}
+
+.dashboard-image-box:hover .dashboard-image {
+    transform: scale(1.04);
+}
+
+.dashboard-card-badge {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    background-color: rgba(26, 26, 26, 0.86);
+    color: var(--color-gold-light);
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+}
+
+.dashboard-card-info {
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    background-color: var(--color-white);
+    border-top: 1px solid var(--color-border);
+}
+
+.dashboard-card-category {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-gold-dark);
+}
+
+.dashboard-card-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--color-charcoal);
+    line-height: 1.25;
+}
+
+.dashboard-card-price {
+    font-size: 0.86rem;
+    color: var(--color-slate);
+    font-weight: 500;
+    margin-top: 0.15rem;
+}
+
+@media (max-width: 768px) {
+    .dashboard-to-show-box {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+    }
+
+    .dashboard-content-box {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
 }
