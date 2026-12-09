@@ -628,6 +628,7 @@
   color: var(--color-muted);
   line-height: 1.8;
   font-weight: 300;
+  white-space: pre-line;
 }
 
 .modal__sizes-label {
