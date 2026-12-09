@@ -54,6 +54,7 @@ class DesignCreate(BaseModel):
     price: int
     type: str
     banner: Optional[str] = "None"
+    description: Optional[str] = ""
     imageBase64: str
     imageName: Optional[str] = ""
 
@@ -63,6 +64,7 @@ class DesignUpdate(BaseModel):
     price: int
     type: str
     banner: Optional[str] = "None"
+    description: Optional[str] = ""
 
 
 def serialize_design(design: models.Design) -> dict:
@@ -75,6 +77,7 @@ def serialize_design(design: models.Design) -> dict:
         "banner": design.fk_banner.banner_name if design.fk_banner else "None",
         "b_id": design.b_id,
         "image": design.image,
+        "description": design.description or "",
     }
 
 
@@ -237,6 +240,7 @@ def addDesign(design: DesignCreate, db: Session = Depends(get_db)):
         name=name,
         price=design.price,
         image=image_url,
+        description=(design.description or "").strip()[:1000],
     )
     db.add(new_design)
     db.commit()
@@ -270,6 +274,7 @@ def updateDesign(design_id: int, payload: DesignUpdate, db: Session = Depends(ge
     design.price = payload.price
     design.c_id = category.id
     design.b_id = resolve_banner_id(payload.banner, db)
+    design.description = (payload.description or "").strip()[:1000]
 
     db.commit()
     db.refresh(design)

@@ -58,6 +58,7 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
                     price: Math.round(Number(item.price)),
                     type: item.designType,
                     banner: item.designBanner || 'None',
+                    description: (item.description || '').trim(),
                     imageBase64,
                     imageName: item.imageFile?.name || '',
                 });
@@ -108,6 +109,9 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
                         <p>Price <span>Rs. {Number(item.price).toLocaleString()}</span></p>
                         <p>Category <span>{item.designType}</span></p>
                         <p>Banner <span>{item.designBanner}</span></p>
+                        {item.description?.trim() && (
+                            <p className="queue-item-desc">{item.description.trim()}</p>
+                        )}
                     </div>
                     <div className="remove-btn-box">
                         <button type="button" disabled={saving} onClick={() => handleRemoveDesign(index)}>Remove</button>

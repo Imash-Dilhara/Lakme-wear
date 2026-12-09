@@ -51,6 +51,7 @@ export default function EditPanel({
                 price: Math.round(Number(selectedDesign.price)),
                 type: selectedDesign.type,
                 banner: selectedDesign.banner || 'None',
+                description: (selectedDesign.description || '').trim(),
             });
 
             if (response.data.success && response.data.design) {
@@ -140,6 +141,24 @@ export default function EditPanel({
                         <option key={b} value={b}>{b}</option>
                     ))}
                 </select>
+            </div>
+
+            <div className="edit-field">
+                <div className="edit-label-row">
+                    <label htmlFor="edit-description">Description</label>
+                    <span className="edit-char-count">
+                        {(selectedDesign.description || '').length} / 1000
+                    </span>
+                </div>
+                <textarea
+                    id="edit-description"
+                    name="description"
+                    rows="3"
+                    maxLength={1000}
+                    placeholder="Add design details..."
+                    value={selectedDesign.description || ''}
+                    onChange={handleChanges}
+                />
             </div>
 
             {/* Button Field */}

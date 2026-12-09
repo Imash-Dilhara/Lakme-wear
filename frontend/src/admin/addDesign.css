@@ -108,8 +108,22 @@
     color: var(--color-slate);
 }
 
+.design-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.design-char-count {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+}
+
 .design-details-box input,
-.design-details-box select {
+.design-details-box select,
+.design-details-box textarea {
     width: 100%;
     font-family: var(--font-body);
     font-size: 0.92rem;
@@ -122,12 +136,24 @@
     transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+.design-details-box textarea {
+    resize: vertical;
+    min-height: 88px;
+    line-height: 1.55;
+}
+
+.design-details-box textarea::placeholder {
+    color: var(--color-muted);
+    font-weight: 300;
+}
+
 .design-details-box select {
     cursor: pointer;
 }
 
 .design-details-box input:focus,
-.design-details-box select:focus {
+.design-details-box select:focus,
+.design-details-box textarea:focus {
     border-color: var(--color-gold);
     background-color: var(--color-white);
     box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14);
@@ -199,7 +225,8 @@
     }
 
     .design-details-box input,
-    .design-details-box select {
+    .design-details-box select,
+    .design-details-box textarea {
         font-size: 16px;
     }
 

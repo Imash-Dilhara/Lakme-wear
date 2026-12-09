@@ -16,6 +16,7 @@ export default function AddDesign({ addDesign, setAddDesign, categories = [] }) 
         price: 0.00,
         designType: '',
         designBanner: 'None',
+        description: '',
         imageFile: null,
         url: null,
     });
@@ -36,6 +37,7 @@ export default function AddDesign({ addDesign, setAddDesign, categories = [] }) 
             price: 0.00,
             designType: '',
             designBanner: 'None',
+            description: '',
             imageFile: null,
             url: null,
         });
@@ -188,6 +190,25 @@ export default function AddDesign({ addDesign, setAddDesign, categories = [] }) 
                                 <option key={index} value={banner}>{banner}</option>
                             ))}
                         </select>
+                    </div>
+
+                    {/* Design Description */}
+                    <div className="design-info-box design-info-box--full">
+                        <div className="design-label-row">
+                            <label htmlFor="designDescription">Design Description</label>
+                            <span className="design-char-count">
+                                {addDesignDetails.description.length} / 1000
+                            </span>
+                        </div>
+                        <textarea
+                            id="designDescription"
+                            name="description"
+                            rows="3"
+                            maxLength={1000}
+                            placeholder="Describe the fabric, fit, occasion, and craftsmanship details..."
+                            value={addDesignDetails.description}
+                            onChange={handleChangeDesignDetails}
+                        />
                     </div>
 
                     <div className="btn-box">

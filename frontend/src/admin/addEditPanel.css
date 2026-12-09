@@ -52,6 +52,19 @@
     text-align: right;
 }
 
+.queue-item-desc {
+    margin-top: 0.35rem;
+    padding-top: 0.4rem;
+    border-top: 1px dashed var(--color-border);
+    font-size: 0.76rem;
+    color: var(--color-slate);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
 .remove-btn-box {
     padding: 0 0.95rem 0.85rem;
     display: flex;

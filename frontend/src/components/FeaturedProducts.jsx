@@ -417,8 +417,9 @@ function QuickViewModal({ product, onClose }) {
           <p className="modal__price">Rs. {Number(product.price).toLocaleString()}</p>
 
           <p className="modal__desc">
-            A masterpiece of craftsmanship, this {product.name.toLowerCase()} is woven from the
-            finest materials and designed to make every moment unforgettable.
+            {product.description?.trim()
+              ? product.description
+              : `A masterpiece of craftsmanship, this ${product.name.toLowerCase()} is woven from the finest materials and designed to make every moment unforgettable.`}
           </p>
 
           <div className="modal__sizes">

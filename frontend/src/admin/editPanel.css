@@ -38,8 +38,22 @@
     color: var(--color-slate);
 }
 
+.edit-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.edit-char-count {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+}
+
 .edited-content-box input,
-.edited-content-box select {
+.edited-content-box select,
+.edited-content-box textarea {
     border-radius: 4px;
     padding: 0.65rem 0.85rem;
     width: 100%;
@@ -52,8 +66,15 @@
     transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+.edited-content-box textarea {
+    resize: vertical;
+    min-height: 82px;
+    line-height: 1.5;
+}
+
 .edited-content-box input:focus,
-.edited-content-box select:focus {
+.edited-content-box select:focus,
+.edited-content-box textarea:focus {
     border-color: var(--color-gold);
     background-color: var(--color-white);
     box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14);
@@ -172,7 +193,8 @@
 
 @media (max-width: 600px) {
     .edited-content-box input,
-    .edited-content-box select {
+    .edited-content-box select,
+    .edited-content-box textarea {
         font-size: 16px;
     }
 }
