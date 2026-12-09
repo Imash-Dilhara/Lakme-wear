@@ -367,7 +367,7 @@
   font-family: var(--font-display);
   font-size: 5rem;
   font-weight: 300;
-  color: rgba(255,255,255,0.5);
+  color: rgba(255, 255, 255, 0.5);
   letter-spacing: 0.1em;
 }
 
@@ -385,13 +385,24 @@
   color: var(--color-white);
 }
 
-.product-card__badge--new             { background: var(--color-gold); }
-.product-card__badge--best-seller     { background: var(--color-charcoal); }
+.product-card__badge--new {
+  background: var(--color-gold);
+}
+
+.product-card__badge--best-seller {
+  background: var(--color-charcoal);
+}
+
 .product-card__badge--limited,
 .product-card__badge--limited-edition,
-.product-card__badge--sold-out        { background: #8b0000; }
+.product-card__badge--sold-out {
+  background: #8b0000;
+}
+
 .product-card__badge--discount,
-.product-card__badge--clearance       { background: var(--color-gold-dark); }
+.product-card__badge--clearance {
+  background: var(--color-gold-dark);
+}
 
 /* Empty / Loading State */
 .products__empty {
@@ -410,7 +421,7 @@
 .product-card__overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.25);
+  background: rgba(0, 0, 0, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -429,16 +440,16 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-white);
-  border: 1px solid rgba(255,255,255,0.7);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   padding: 0.75rem 1.5rem;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
 .product-card__quick-view:hover {
-  background: rgba(255,255,255,0.25);
+  background: rgba(255, 255, 255, 0.25);
   border-color: white;
 }
 
@@ -535,7 +546,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.55);
+  background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px);
   z-index: 2000;
   display: flex;
@@ -546,8 +557,13 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .modal {
@@ -563,8 +579,15 @@
 }
 
 @keyframes modalSlide {
-  from { transform: scale(0.85) translateY(30px); opacity: 0; }
-  to   { transform: scale(1) translateY(0); opacity: 1; }
+  from {
+    transform: scale(0.85) translateY(30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
 .modal__close {
@@ -576,7 +599,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255,255,255,0.9);
+  background: rgba(255, 255, 255, 0.9);
   border-radius: 50%;
   z-index: 10;
   cursor: pointer;
@@ -710,7 +733,8 @@
   }
 }
 
-@media (hover: none), (max-width: 768px) {
+@media (hover: none),
+(max-width: 768px) {
   .product-card__overlay {
     opacity: 1;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, transparent 45%);

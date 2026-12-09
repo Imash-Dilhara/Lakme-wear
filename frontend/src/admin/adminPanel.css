@@ -57,6 +57,16 @@
     color: rgba(250, 248, 245, 0.52);
 }
 
+.admin-mobile-active-tab {
+    display: none;
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gold-light);
+    margin-top: 0.15rem;
+}
+
 .admin-category-panel-box hr {
     width: 100%;
     height: 1px;
@@ -422,6 +432,14 @@
     .admin-category-panel-box h1 {
         font-size: 1.45rem;
         letter-spacing: 0.24em;
+    }
+
+    .admin-brand-sub {
+        display: none;
+    }
+
+    .admin-mobile-active-tab {
+        display: block;
     }
 
     .hamburger {

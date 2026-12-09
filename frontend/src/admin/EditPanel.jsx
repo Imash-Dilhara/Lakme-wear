@@ -147,14 +147,14 @@ export default function EditPanel({
                 <div className="edit-label-row">
                     <label htmlFor="edit-description">Description</label>
                     <span className="edit-char-count">
-                        {(selectedDesign.description || '').length} / 1000
+                        {(selectedDesign.description || '').length} / 500
                     </span>
                 </div>
                 <textarea
                     id="edit-description"
                     name="description"
                     rows="3"
-                    maxLength={1000}
+                    maxLength={500}
                     placeholder="Add design details..."
                     value={selectedDesign.description || ''}
                     onChange={handleChanges}

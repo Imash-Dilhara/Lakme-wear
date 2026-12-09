@@ -197,14 +197,14 @@ export default function AddDesign({ addDesign, setAddDesign, categories = [] }) 
                         <div className="design-label-row">
                             <label htmlFor="designDescription">Design Description</label>
                             <span className="design-char-count">
-                                {addDesignDetails.description.length} / 1000
+                                {addDesignDetails.description.length} / 500
                             </span>
                         </div>
                         <textarea
                             id="designDescription"
                             name="description"
                             rows="3"
-                            maxLength={1000}
+                            maxLength={500}
                             placeholder="Describe the fabric, fit, occasion, and craftsmanship details..."
                             value={addDesignDetails.description}
                             onChange={handleChangeDesignDetails}

@@ -7,11 +7,19 @@ import About from './AboutDetails';
 import EditPanel from './EditPanel';
 import AddEditPanel from './AddEditPanel';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useAlert } from '../components/useAlert';
 
 const api_url = import.meta.env.VITE_API_URL;
+
+const ADMIN_SECTIONS = [
+    { id: 'dashboard', name: 'Dashboard' },
+    { id: 'arrival-design', name: 'New Arrival Design' },
+    { id: 'design-category', name: 'Add Design Category' },
+    { id: 'addNew-design', name: 'Add Design' },
+    { id: 'about-details', name: 'About Details' },
+];
 
 export default function AdminPanel() {
 
@@ -28,6 +36,43 @@ export default function AdminPanel() {
         totalCategories: 0,
     });
     const [statsLoading, setStatsLoading] = useState(true);
+    const clickLockUntilRef = useRef(0);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            if (Date.now() < clickLockUntilRef.current) return;
+
+            const scrollBottom = window.innerHeight + window.scrollY;
+            const docHeight = document.documentElement.scrollHeight;
+            if (scrollBottom >= docHeight - 24) {
+                setActiveCategory(ADMIN_SECTIONS[ADMIN_SECTIONS.length - 1].name);
+                return;
+            }
+
+            const triggerLine = 150;
+            let currentName = ADMIN_SECTIONS[0].name;
+
+            for (const section of ADMIN_SECTIONS) {
+                const el = document.getElementById(section.id);
+                if (!el) continue;
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= triggerLine) {
+                    currentName = section.name;
+                }
+            }
+
+            setActiveCategory(currentName);
+        };
+
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('resize', handleScroll);
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', handleScroll);
+        };
+    }, []);
 
     useEffect(() => {
         const fetchAdminData = async () => {
@@ -111,6 +156,7 @@ export default function AdminPanel() {
                     <div className="admin-brand-block">
                         <h1>LAKME</h1>
                         <span className="admin-brand-sub">Studio Admin</span>
+                        <span className="admin-mobile-active-tab">{activeCategory}</span>
                     </div>
                     <button
                         type="button"
@@ -132,6 +178,7 @@ export default function AdminPanel() {
                         <a
                             key={item.id}
                             onClick={() => {
+                                clickLockUntilRef.current = Date.now() + 700;
                                 setActiveCategory(item.name);
                                 setMenuOpen(false);
                             }}
