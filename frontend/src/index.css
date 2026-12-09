@@ -2,7 +2,9 @@
    LAKME – Global CSS System
    =========================== */
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -10,38 +12,38 @@
 
 :root {
   /* Color Palette */
-  --color-ivory:      #faf8f5;
-  --color-cream:      #f5f0e8;
-  --color-white:      #ffffff;
-  --color-gold:       #c9a84c;
+  --color-ivory: #faf8f5;
+  --color-cream: #f5f0e8;
+  --color-white: #ffffff;
+  --color-gold: #c9a84c;
   --color-gold-light: #e4cfa0;
-  --color-gold-dark:  #a07830;
-  --color-charcoal:   #1a1a1a;
-  --color-slate:      #3d3d3d;
-  --color-muted:      #8a8378;
-  --color-border:     #e8e2d9;
-  --color-surface:    #f0ece4;
+  --color-gold-dark: #a07830;
+  --color-charcoal: #1a1a1a;
+  --color-slate: #3d3d3d;
+  --color-muted: #8a8378;
+  --color-border: #e8e2d9;
+  --color-surface: #f0ece4;
 
-  /* Typography */
-  --font-display:  'Cormorant Garamond', Georgia, serif;
-  --font-body:     'Jost', -apple-system, sans-serif;
+  /* Typography (Bodoni Moda subsetted to 0-9 only for luxury fashion lining numerals) */
+  --font-display:  'Bodoni Moda', 'Cormorant Garamond', Georgia, serif;
+  --font-body:     'Bodoni Moda', 'Jost', -apple-system, sans-serif;
 
   /* Spacing */
-  --space-xs:   0.5rem;
-  --space-sm:   1rem;
-  --space-md:   2rem;
-  --space-lg:   4rem;
-  --space-xl:   7rem;
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 2rem;
+  --space-lg: 4rem;
+  --space-xl: 7rem;
 
   /* Transitions */
-  --transition-fast:   0.2s ease;
+  --transition-fast: 0.2s ease;
   --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --transition-slow:   0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-slow: 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   /* Shadows */
-  --shadow-soft:   0 4px 30px rgba(0,0,0,0.06);
-  --shadow-medium: 0 8px 40px rgba(0,0,0,0.10);
-  --shadow-strong: 0 16px 60px rgba(0,0,0,0.16);
+  --shadow-soft: 0 4px 30px rgba(0, 0, 0, 0.06);
+  --shadow-medium: 0 8px 40px rgba(0, 0, 0, 0.10);
+  --shadow-strong: 0 16px 60px rgba(0, 0, 0, 0.16);
 }
 
 html {
@@ -52,6 +54,7 @@ html {
 
 body {
   font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
   background-color: var(--color-ivory);
   color: var(--color-charcoal);
   line-height: 1.6;
@@ -77,7 +80,8 @@ button {
   font-family: var(--font-body);
 }
 
-ul, ol {
+ul,
+ol {
   list-style: none;
 }
 

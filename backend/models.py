@@ -12,7 +12,7 @@ class Design(Base) :
     name = Column(String(200))
     price = Column(Integer)
     image = Column(String(500))
-    description = Column(String(1000))
+    description = Column(String(500))
 
     fk_category = relationship('Category' , back_populates='fk_design')
     fk_banner = relationship('Banner' , back_populates='fk_design')
