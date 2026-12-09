@@ -67,8 +67,8 @@
 }
 
 .edited-content-box textarea {
-    resize: vertical;
-    min-height: 82px;
+    resize: none;
+    height: 110px;
     line-height: 1.5;
 }
 

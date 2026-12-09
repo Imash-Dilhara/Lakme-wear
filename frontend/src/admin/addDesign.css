@@ -137,8 +137,8 @@
 }
 
 .design-details-box textarea {
-    resize: vertical;
-    min-height: 88px;
+    resize: none;
+    height: 110px;
     line-height: 1.55;
 }
 
