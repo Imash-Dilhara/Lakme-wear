@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import './dashboard.css';
+import '../components/PriceFilter.css';
 import { SectionLoader } from '../components/PageLoader';
 
 const api_url = import.meta.env.VITE_API_URL;
@@ -25,27 +26,22 @@ export default function Dashboard({
     loading,
 }) {
     const [selectedCategory, setSelectedCategory] = useState('All');
-    const [minPrice, setMinPrice] = useState('');
-    const [maxPrice, setMaxPrice] = useState('');
+    const [maxPrice, setMaxPrice] = useState(null);
     const [sortBy, setSortBy] = useState('newest');
 
-    const maxBound = useMemo(() => {
+    const highestPrice = useMemo(() => {
         if (designs.length === 0) return 10000;
-        const prices = designs.map((d) => Number(d.price) || 0);
-        return Math.max(...prices, 1000);
+        return Math.max(...designs.map((d) => Number(d.price) || 0), 1000);
     }, [designs]);
 
-    const sliderValue = maxPrice === '' ? maxBound : Math.min(Number(maxPrice) || 0, maxBound);
+    const activeMaxPrice = maxPrice === null ? highestPrice : Math.min(maxPrice, highestPrice);
+    const sliderPercent = highestPrice > 0 ? Math.round((activeMaxPrice / highestPrice) * 100) : 100;
 
     const filteredDesigns = useMemo(() => {
-        const minVal = minPrice === '' ? null : Number(minPrice);
-        const maxVal = maxPrice === '' ? null : Number(maxPrice);
-
         const list = designs.filter((item) => {
             if (selectedCategory !== 'All' && item.type !== selectedCategory) return false;
             const price = Number(item.price) || 0;
-            if (minVal !== null && !Number.isNaN(minVal) && price < minVal) return false;
-            if (maxVal !== null && !Number.isNaN(maxVal) && price > maxVal) return false;
+            if (maxPrice !== null && price > maxPrice) return false;
             return true;
         });
 
@@ -56,14 +52,13 @@ export default function Dashboard({
             return [...list].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
         }
         return list;
-    }, [designs, selectedCategory, minPrice, maxPrice, sortBy]);
+    }, [designs, selectedCategory, maxPrice, sortBy]);
 
-    const hasActiveFilter = selectedCategory !== 'All' || minPrice !== '' || maxPrice !== '' || sortBy !== 'newest';
+    const hasActiveFilter = selectedCategory !== 'All' || maxPrice !== null || sortBy !== 'newest';
 
     const handleResetFilters = () => {
         setSelectedCategory('All');
-        setMinPrice('');
-        setMaxPrice('');
+        setMaxPrice(null);
         setSortBy('newest');
     };
 
@@ -103,88 +98,74 @@ export default function Dashboard({
                     </span>
                 </div>
 
-                {/* Live Value & Category Filter Toolbar */}
+                {/* Simple Luxury Filter Bar */}
                 {!loading && designs.length > 0 && (
-                    <div className="dashboard-filter-bar" aria-label="Filter designs by value and category">
-                        <div className="dashboard-filter-slider">
-                            <div className="dashboard-filter-slider-head">
-                                <label htmlFor="admin-price-range">Max Value</label>
-                                <span>Up to Rs. {sliderValue.toLocaleString()}</span>
+                    <div className="lakme-filter-bar lakme-filter-bar--compact" aria-label="Filter designs by price and category">
+                        <div className="lakme-filter-slider-wrap">
+                            <div className="lakme-filter-slider-top">
+                                <label htmlFor="admin-price-range" className="lakme-filter-caption">Price Range</label>
+                                <span className="lakme-filter-price-val">
+                                    Up to <span>Rs. {activeMaxPrice.toLocaleString()}</span>
+                                </span>
                             </div>
                             <input
                                 id="admin-price-range"
                                 type="range"
+                                className="lakme-range"
                                 min={0}
-                                max={maxBound}
-                                step={maxBound >= 1000 ? 100 : 10}
-                                value={sliderValue}
+                                max={highestPrice}
+                                step={highestPrice >= 1000 ? 100 : 10}
+                                value={activeMaxPrice}
+                                style={{
+                                    background: `linear-gradient(to right, var(--color-gold) ${sliderPercent}%, var(--color-border) ${sliderPercent}%)`,
+                                }}
                                 onChange={(e) => {
                                     const val = Number(e.target.value);
-                                    setMaxPrice(val >= maxBound ? '' : String(val));
+                                    setMaxPrice(val >= highestPrice ? null : val);
                                 }}
                             />
                         </div>
 
-                        <div className="dashboard-filter-field">
-                            <label htmlFor="admin-min-price">Min (Rs.)</label>
-                            <input
-                                id="admin-min-price"
-                                type="number"
-                                min="0"
-                                placeholder="0"
-                                value={minPrice}
-                                onChange={(e) => setMinPrice(e.target.value)}
-                            />
-                        </div>
+                        <div className="lakme-filter-controls">
+                            <div className="lakme-filter-select-wrap">
+                                <label htmlFor="admin-category-filter" className="lakme-filter-caption">Category</label>
+                                <select
+                                    id="admin-category-filter"
+                                    className="lakme-filter-select"
+                                    value={selectedCategory}
+                                    onChange={(e) => setSelectedCategory(e.target.value)}
+                                >
+                                    <option value="All">All</option>
+                                    {categories.map((cat) => (
+                                        <option key={cat.id} value={cat.type}>{cat.type}</option>
+                                    ))}
+                                </select>
+                            </div>
 
-                        <div className="dashboard-filter-field">
-                            <label htmlFor="admin-max-price">Max (Rs.)</label>
-                            <input
-                                id="admin-max-price"
-                                type="number"
-                                min="0"
-                                placeholder={String(maxBound)}
-                                value={maxPrice}
-                                onChange={(e) => setMaxPrice(e.target.value)}
-                            />
-                        </div>
+                            <div className="lakme-filter-select-wrap">
+                                <label htmlFor="admin-sort-filter" className="lakme-filter-caption">Sort</label>
+                                <select
+                                    id="admin-sort-filter"
+                                    className="lakme-filter-select"
+                                    value={sortBy}
+                                    onChange={(e) => setSortBy(e.target.value)}
+                                >
+                                    <option value="newest">Newest</option>
+                                    <option value="price-asc">Low to High</option>
+                                    <option value="price-desc">High to Low</option>
+                                </select>
+                            </div>
 
-                        <div className="dashboard-filter-field">
-                            <label htmlFor="admin-category-filter">Category</label>
-                            <select
-                                id="admin-category-filter"
-                                value={selectedCategory}
-                                onChange={(e) => setSelectedCategory(e.target.value)}
-                            >
-                                <option value="All">All Categories</option>
-                                {categories.map((cat) => (
-                                    <option key={cat.id} value={cat.type}>{cat.type}</option>
-                                ))}
-                            </select>
+                            {hasActiveFilter && (
+                                <button
+                                    type="button"
+                                    className="lakme-filter-reset"
+                                    onClick={handleResetFilters}
+                                >
+                                    Reset
+                                </button>
+                            )}
                         </div>
-
-                        <div className="dashboard-filter-field">
-                            <label htmlFor="admin-sort-filter">Sort Value</label>
-                            <select
-                                id="admin-sort-filter"
-                                value={sortBy}
-                                onChange={(e) => setSortBy(e.target.value)}
-                            >
-                                <option value="newest">Newest</option>
-                                <option value="price-asc">Low to High</option>
-                                <option value="price-desc">High to Low</option>
-                            </select>
-                        </div>
-
-                        {hasActiveFilter && (
-                            <button
-                                type="button"
-                                className="dashboard-filter-reset"
-                                onClick={handleResetFilters}
-                            >
-                                Reset
-                            </button>
-                        )}
                     </div>
                 )}
 
@@ -196,13 +177,14 @@ export default function Dashboard({
                     </div>
                 ) : filteredDesigns.length === 0 ? (
                     <div className="dashboard-empty-state">
-                        <p>No designs match the selected value or category filter.</p>
+                        <p>No designs match the selected price range or category.</p>
                         <button
                             type="button"
-                            className="dashboard-filter-reset dashboard-filter-reset--inline"
+                            className="lakme-filter-reset"
+                            style={{ marginTop: '0.85rem' }}
                             onClick={handleResetFilters}
                         >
-                            Reset Filters
+                            Reset Filter
                         </button>
                     </div>
                 ) : (

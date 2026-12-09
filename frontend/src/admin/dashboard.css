@@ -68,109 +68,6 @@
     color: var(--color-gold);
 }
 
-/* ── Filter Bar ── */
-.dashboard-filter-bar {
-    display: grid;
-    grid-template-columns: minmax(170px, 1.35fr) repeat(2, minmax(90px, 0.7fr)) repeat(2, minmax(125px, 0.9fr)) auto;
-    gap: 0.75rem;
-    align-items: end;
-    background-color: var(--color-ivory);
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    padding: 0.95rem 1.05rem;
-    margin-bottom: 1.35rem;
-}
-
-.dashboard-filter-slider {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-}
-
-.dashboard-filter-slider-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.4rem;
-}
-
-.dashboard-filter-slider-head span {
-    font-family: var(--font-display);
-    font-size: 0.98rem;
-    font-weight: 500;
-    color: var(--color-gold-dark);
-}
-
-.dashboard-filter-slider input[type="range"] {
-    width: 100%;
-    accent-color: var(--color-gold-dark);
-    cursor: pointer;
-    height: 30px;
-}
-
-.dashboard-filter-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    min-width: 0;
-}
-
-.dashboard-filter-bar label {
-    font-size: 0.64rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-}
-
-.dashboard-filter-field input,
-.dashboard-filter-field select {
-    width: 100%;
-    padding: 0.52rem 0.65rem;
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    background-color: var(--color-white);
-    font-family: var(--font-body);
-    font-size: 0.84rem;
-    color: var(--color-charcoal);
-    outline: none;
-    transition: border-color var(--transition-fast);
-}
-
-.dashboard-filter-field input:focus,
-.dashboard-filter-field select:focus {
-    border-color: var(--color-gold);
-}
-
-.dashboard-filter-field input[type="number"]::-webkit-outer-spin-button,
-.dashboard-filter-field input[type="number"]::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-}
-
-.dashboard-filter-reset {
-    padding: 0.54rem 0.95rem;
-    border-radius: 4px;
-    border: 1px solid var(--color-gold-light);
-    background-color: var(--color-cream);
-    color: var(--color-gold-dark);
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
-}
-
-.dashboard-filter-reset:hover {
-    background-color: var(--color-charcoal);
-    border-color: var(--color-charcoal);
-    color: var(--color-white);
-}
-
-.dashboard-filter-reset--inline {
-    margin-top: 0.85rem;
-}
-
 /* ── Catalog Grid Card ── */
 .dashboard-content-box {
     width: 100%;
@@ -312,31 +209,12 @@
     .dashboard-stat-value {
         font-size: 2rem;
     }
-
-    .dashboard-filter-bar {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .dashboard-filter-slider,
-    .dashboard-filter-reset {
-        grid-column: 1 / -1;
-    }
 }
 
 @media (max-width: 640px) {
     .dashboard-to-show-box {
         grid-template-columns: 1fr;
         gap: 0.75rem;
-    }
-
-    .dashboard-filter-bar {
-        grid-template-columns: 1fr;
-        padding: 0.85rem;
-    }
-
-    .dashboard-filter-field input,
-    .dashboard-filter-field select {
-        font-size: 16px;
     }
 
     .dashboard-content-box {

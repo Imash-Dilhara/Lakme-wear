@@ -13,15 +13,15 @@ const resolveImageSrc = (image) => {
 };
 
 export default function FeaturedProducts() {
-  const [products,     setProducts]     = useState([]);
-  const [categories,   setCategories]   = useState([]);
-  const [loading,      setLoading]      = useState(true);
-  const [wishlist,     setWishlist]     = useState([]);
-  const [activeFilter, setActiveFilter] = useState('All');
-  const [minPrice,     setMinPrice]     = useState('');
-  const [maxPrice,     setMaxPrice]     = useState('');
-  const [sortBy,       setSortBy]       = useState('newest');
-  const [quickView,    setQuickView]    = useState(null);
+  const [products,       setProducts]       = useState([]);
+  const [categories,     setCategories]     = useState([]);
+  const [loading,        setLoading]        = useState(true);
+  const [wishlist,       setWishlist]       = useState([]);
+  const [activeFilter,   setActiveFilter]   = useState('All');
+  const [priceDrawerOpen, setPriceDrawerOpen] = useState(false);
+  const [priceRange,     setPriceRange]     = useState({ min: null, max: null, label: null });
+  const [sortBy,         setSortBy]         = useState('newest');
+  const [quickView,      setQuickView]      = useState(null);
   const sectionRef = useRef(null);
 
   useEffect(() => {
@@ -43,26 +43,34 @@ export default function FeaturedProducts() {
     fetchCatalog();
   }, []);
 
-  const priceBounds = useMemo(() => {
-    if (products.length === 0) return { min: 0, max: 10000 };
-    const prices = products.map((p) => Number(p.price) || 0);
-    const highest = Math.max(...prices, 1000);
-    return { min: 0, max: highest };
+  const highestPrice = useMemo(() => {
+    if (products.length === 0) return 10000;
+    return Math.max(...products.map((p) => Number(p.price) || 0), 1000);
   }, [products]);
 
-  const sliderMaxValue = maxPrice === '' ? priceBounds.max : Math.min(Number(maxPrice) || 0, priceBounds.max);
+  const pricePresets = useMemo(() => {
+    const step = highestPrice <= 5000 ? 1000 : highestPrice <= 15000 ? 2500 : 5000;
+    const t1 = Math.max(step, Math.round((highestPrice * 0.35) / step) * step);
+    const t2 = Math.max(t1 + step, Math.round((highestPrice * 0.7) / step) * step);
+    return [
+      { id: 'all', label: 'All Prices', min: null, max: null },
+      { id: 'low', label: `Under Rs. ${t1.toLocaleString()}`, min: null, max: t1 },
+      { id: 'mid', label: `Rs. ${t1.toLocaleString()} – ${t2.toLocaleString()}`, min: t1, max: t2 },
+      { id: 'high', label: `Rs. ${t2.toLocaleString()}+`, min: t2, max: null },
+    ];
+  }, [highestPrice]);
+
+  const activeSliderVal = priceRange.max === null ? highestPrice : Math.min(priceRange.max, highestPrice);
+  const sliderPercent = highestPrice > 0 ? Math.round((activeSliderVal / highestPrice) * 100) : 100;
 
   const filters = ['All', ...categories.map((c) => c.type)];
 
   const filtered = useMemo(() => {
-    const minVal = minPrice === '' ? null : Number(minPrice);
-    const maxVal = maxPrice === '' ? null : Number(maxPrice);
-
     const list = products.filter((p) => {
       if (activeFilter !== 'All' && p.type !== activeFilter) return false;
       const price = Number(p.price) || 0;
-      if (minVal !== null && !Number.isNaN(minVal) && price < minVal) return false;
-      if (maxVal !== null && !Number.isNaN(maxVal) && price > maxVal) return false;
+      if (priceRange.min !== null && price < priceRange.min) return false;
+      if (priceRange.max !== null && price > priceRange.max) return false;
       return true;
     });
 
@@ -73,14 +81,18 @@ export default function FeaturedProducts() {
       return [...list].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
     }
     return list;
-  }, [products, activeFilter, minPrice, maxPrice, sortBy]);
+  }, [products, activeFilter, priceRange, sortBy]);
 
-  const hasActiveFilters = activeFilter !== 'All' || minPrice !== '' || maxPrice !== '' || sortBy !== 'newest';
+  const hasPriceFilter = priceRange.min !== null || priceRange.max !== null;
+  const hasActiveFilters = activeFilter !== 'All' || hasPriceFilter || sortBy !== 'newest';
+
+  const clearPriceFilter = () => {
+    setPriceRange({ min: null, max: null, label: null });
+  };
 
   const resetAllFilters = () => {
     setActiveFilter('All');
-    setMinPrice('');
-    setMaxPrice('');
+    setPriceRange({ min: null, max: null, label: null });
     setSortBy('newest');
   };
 
@@ -132,85 +144,123 @@ export default function FeaturedProducts() {
           ))}
         </div>
 
-        {/* Value (Price) Filter & Sort Toolbar */}
+        {/* Editorial Minimal Utility Strip (Client Side) */}
         {!loading && products.length > 0 && (
-          <div className="products__value-bar reveal" aria-label="Filter designs by price value">
-            <div className="products__price-slider-group">
-              <div className="products__price-slider-head">
-                <label htmlFor="store-price-range" className="products__filter-label">
-                  Max Value
-                </label>
-                <span className="products__price-readout">
-                  Up to Rs. {sliderMaxValue.toLocaleString()}
-                </span>
-              </div>
-              <input
-                id="store-price-range"
-                type="range"
-                className="products__range-slider"
-                min={priceBounds.min}
-                max={priceBounds.max}
-                step={priceBounds.max >= 1000 ? 100 : 10}
-                value={sliderMaxValue}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setMaxPrice(val >= priceBounds.max ? '' : String(val));
-                }}
-              />
-            </div>
-
-            <div className="products__price-inputs">
-              <div className="products__price-field">
-                <label htmlFor="store-min-price" className="products__filter-label">Min (Rs.)</label>
-                <input
-                  id="store-min-price"
-                  type="number"
-                  min="0"
-                  placeholder="0"
-                  value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
-                />
-              </div>
-              <span className="products__price-sep">—</span>
-              <div className="products__price-field">
-                <label htmlFor="store-max-price" className="products__filter-label">Max (Rs.)</label>
-                <input
-                  id="store-max-price"
-                  type="number"
-                  min="0"
-                  placeholder={String(priceBounds.max)}
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="products__sort-group">
-              <label htmlFor="store-sort-price" className="products__filter-label">Sort Value</label>
-              <select
-                id="store-sort-price"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option value="newest">Newest First</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
-            </div>
-
-            <div className="products__value-meta">
-              <span className="products__result-count">
-                {filtered.length} of {products.length} {products.length === 1 ? 'piece' : 'pieces'}
-              </span>
-              {hasActiveFilters && (
+          <div className="store-toolbar-wrap reveal">
+            <div className="store-toolbar">
+              <div className="store-toolbar__left">
                 <button
                   type="button"
-                  className="products__reset-btn"
-                  onClick={resetAllFilters}
+                  className={`store-toolbar__trigger ${priceDrawerOpen || hasPriceFilter ? 'active' : ''}`}
+                  aria-expanded={priceDrawerOpen}
+                  onClick={() => setPriceDrawerOpen((prev) => !prev)}
                 >
-                  Reset
+                  <SlidersIcon />
+                  <span>Filter by Price</span>
+                  <ChevronIcon open={priceDrawerOpen} />
                 </button>
-              )}
+
+                {hasPriceFilter && (
+                  <button
+                    type="button"
+                    className="store-toolbar__chip"
+                    onClick={clearPriceFilter}
+                    title="Clear price filter"
+                  >
+                    <span>
+                      {priceRange.label || `Up to Rs. ${activeSliderVal.toLocaleString()}`}
+                    </span>
+                    <span className="store-toolbar__chip-x">×</span>
+                  </button>
+                )}
+              </div>
+
+              <span className="store-toolbar__count">
+                {filtered.length} {filtered.length === 1 ? 'Piece' : 'Pieces'}
+              </span>
+
+              <div className="store-toolbar__right">
+                <label htmlFor="store-sort-select" className="store-toolbar__sort-label">
+                  Sort:
+                </label>
+                <select
+                  id="store-sort-select"
+                  className="store-toolbar__sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                >
+                  <option value="newest">Newest</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Smooth Expandable Luxury Price Drawer */}
+            <div className={`store-price-drawer ${priceDrawerOpen ? 'store-price-drawer--open' : ''}`}>
+              <div className="store-price-drawer__inner">
+                <div className="store-price-presets">
+                  <span className="store-price-drawer__label">Quick Select</span>
+                  <div className="store-price-presets__list">
+                    {pricePresets.map((preset) => {
+                      const isActive =
+                        priceRange.min === preset.min &&
+                        priceRange.max === preset.max &&
+                        (preset.id === 'all' ? !hasPriceFilter : priceRange.label === preset.label);
+
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className={`store-price-pill ${isActive ? 'active' : ''}`}
+                          onClick={() =>
+                            setPriceRange({
+                              min: preset.min,
+                              max: preset.max,
+                              label: preset.id === 'all' ? null : preset.label,
+                            })
+                          }
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="store-price-slider">
+                  <div className="store-price-slider__head">
+                    <span className="store-price-drawer__label">Custom Ceiling</span>
+                    <span className="store-price-slider__value">
+                      Up to <em>Rs. {activeSliderVal.toLocaleString()}</em>
+                    </span>
+                  </div>
+                  <input
+                    id="store-custom-price-range"
+                    type="range"
+                    className="store-price-slider__input"
+                    min={0}
+                    max={highestPrice}
+                    step={highestPrice >= 1000 ? 100 : 10}
+                    value={activeSliderVal}
+                    style={{
+                      background: `linear-gradient(to right, var(--color-gold) ${sliderPercent}%, var(--color-border) ${sliderPercent}%)`,
+                    }}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val >= highestPrice) {
+                        clearPriceFilter();
+                      } else {
+                        setPriceRange({ min: null, max: val, label: null });
+                      }
+                    }}
+                  />
+                  <div className="store-price-slider__bounds">
+                    <span>Rs. 0</span>
+                    <span>Rs. {highestPrice.toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -222,7 +272,7 @@ export default function FeaturedProducts() {
           <div className="products__empty">
             <p>
               {hasActiveFilters
-                ? 'No designs match your selected category or price value.'
+                ? 'No designs found within the selected price range.'
                 : 'No designs available yet. Check back soon for our latest arrivals.'}
             </p>
             {hasActiveFilters && (
@@ -231,7 +281,7 @@ export default function FeaturedProducts() {
                 className="btn products__empty-reset"
                 onClick={resetAllFilters}
               >
-                Reset Filters
+                Reset Filter
               </button>
             )}
           </div>
@@ -400,6 +450,38 @@ function HeartIcon({ filled }) {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5">
       <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+    </svg>
+  );
+}
+
+function SlidersIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <line x1="4" y1="6" x2="20" y2="6" />
+      <circle cx="9" cy="6" r="2" fill="var(--color-ivory)" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <circle cx="15" cy="12" r="2" fill="var(--color-ivory)" />
+      <line x1="4" y1="18" x2="20" y2="18" />
+      <circle cx="10" cy="18" r="2" fill="var(--color-ivory)" />
+    </svg>
+  );
+}
+
+function ChevronIcon({ open }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      style={{
+        transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
+        transition: 'transform 0.25s ease',
+      }}
+    >
+      <polyline points="6 9 12 15 18 9" />
     </svg>
   );
 }
