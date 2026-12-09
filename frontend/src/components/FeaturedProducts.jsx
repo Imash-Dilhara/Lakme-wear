@@ -1,5 +1,5 @@
 import './FeaturedProducts.css';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { SectionLoader } from './PageLoader';
 
@@ -18,6 +18,9 @@ export default function FeaturedProducts() {
   const [loading,      setLoading]      = useState(true);
   const [wishlist,     setWishlist]     = useState([]);
   const [activeFilter, setActiveFilter] = useState('All');
+  const [minPrice,     setMinPrice]     = useState('');
+  const [maxPrice,     setMaxPrice]     = useState('');
+  const [sortBy,       setSortBy]       = useState('newest');
   const [quickView,    setQuickView]    = useState(null);
   const sectionRef = useRef(null);
 
@@ -40,11 +43,46 @@ export default function FeaturedProducts() {
     fetchCatalog();
   }, []);
 
+  const priceBounds = useMemo(() => {
+    if (products.length === 0) return { min: 0, max: 10000 };
+    const prices = products.map((p) => Number(p.price) || 0);
+    const highest = Math.max(...prices, 1000);
+    return { min: 0, max: highest };
+  }, [products]);
+
+  const sliderMaxValue = maxPrice === '' ? priceBounds.max : Math.min(Number(maxPrice) || 0, priceBounds.max);
+
   const filters = ['All', ...categories.map((c) => c.type)];
 
-  const filtered = activeFilter === 'All'
-    ? products
-    : products.filter((p) => p.type === activeFilter);
+  const filtered = useMemo(() => {
+    const minVal = minPrice === '' ? null : Number(minPrice);
+    const maxVal = maxPrice === '' ? null : Number(maxPrice);
+
+    const list = products.filter((p) => {
+      if (activeFilter !== 'All' && p.type !== activeFilter) return false;
+      const price = Number(p.price) || 0;
+      if (minVal !== null && !Number.isNaN(minVal) && price < minVal) return false;
+      if (maxVal !== null && !Number.isNaN(maxVal) && price > maxVal) return false;
+      return true;
+    });
+
+    if (sortBy === 'price-asc') {
+      return [...list].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    }
+    if (sortBy === 'price-desc') {
+      return [...list].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    }
+    return list;
+  }, [products, activeFilter, minPrice, maxPrice, sortBy]);
+
+  const hasActiveFilters = activeFilter !== 'All' || minPrice !== '' || maxPrice !== '' || sortBy !== 'newest';
+
+  const resetAllFilters = () => {
+    setActiveFilter('All');
+    setMinPrice('');
+    setMaxPrice('');
+    setSortBy('newest');
+  };
 
   const toggleWishlist = (id) => {
     setWishlist((prev) =>
@@ -62,7 +100,7 @@ export default function FeaturedProducts() {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     );
 
     const cards = sectionRef.current?.querySelectorAll('.reveal');
@@ -80,8 +118,8 @@ export default function FeaturedProducts() {
           <span className="gold-line" />
         </div>
 
-        {/* Filter bar */}
-        <div className="products__filters reveal" role="group" aria-label="Filter products">
+        {/* Category filter bar */}
+        <div className="products__filters reveal" role="group" aria-label="Filter products by category">
           {filters.map((f) => (
             <button
               key={f}
@@ -94,16 +132,108 @@ export default function FeaturedProducts() {
           ))}
         </div>
 
+        {/* Value (Price) Filter & Sort Toolbar */}
+        {!loading && products.length > 0 && (
+          <div className="products__value-bar reveal" aria-label="Filter designs by price value">
+            <div className="products__price-slider-group">
+              <div className="products__price-slider-head">
+                <label htmlFor="store-price-range" className="products__filter-label">
+                  Max Value
+                </label>
+                <span className="products__price-readout">
+                  Up to Rs. {sliderMaxValue.toLocaleString()}
+                </span>
+              </div>
+              <input
+                id="store-price-range"
+                type="range"
+                className="products__range-slider"
+                min={priceBounds.min}
+                max={priceBounds.max}
+                step={priceBounds.max >= 1000 ? 100 : 10}
+                value={sliderMaxValue}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setMaxPrice(val >= priceBounds.max ? '' : String(val));
+                }}
+              />
+            </div>
+
+            <div className="products__price-inputs">
+              <div className="products__price-field">
+                <label htmlFor="store-min-price" className="products__filter-label">Min (Rs.)</label>
+                <input
+                  id="store-min-price"
+                  type="number"
+                  min="0"
+                  placeholder="0"
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                />
+              </div>
+              <span className="products__price-sep">—</span>
+              <div className="products__price-field">
+                <label htmlFor="store-max-price" className="products__filter-label">Max (Rs.)</label>
+                <input
+                  id="store-max-price"
+                  type="number"
+                  min="0"
+                  placeholder={String(priceBounds.max)}
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="products__sort-group">
+              <label htmlFor="store-sort-price" className="products__filter-label">Sort Value</label>
+              <select
+                id="store-sort-price"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+              >
+                <option value="newest">Newest First</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+
+            <div className="products__value-meta">
+              <span className="products__result-count">
+                {filtered.length} of {products.length} {products.length === 1 ? 'piece' : 'pieces'}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="products__reset-btn"
+                  onClick={resetAllFilters}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Grid */}
         {loading ? (
           <SectionLoader text="Loading collection..." cards={4} />
         ) : filtered.length === 0 ? (
           <div className="products__empty">
             <p>
-              {activeFilter === 'All'
-                ? 'No designs available yet. Check back soon for our latest arrivals.'
-                : `No designs found in "${activeFilter}" yet.`}
+              {hasActiveFilters
+                ? 'No designs match your selected category or price value.'
+                : 'No designs available yet. Check back soon for our latest arrivals.'}
             </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="btn products__empty-reset"
+                onClick={resetAllFilters}
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="products__grid">
@@ -178,13 +308,13 @@ export default function FeaturedProducts() {
         )}
 
         {/* View all */}
-        {activeFilter !== 'All' && (
+        {hasActiveFilters && filtered.length > 0 && (
           <div className="products__footer reveal">
             <button
               type="button"
               id="view-all-btn"
               className="btn"
-              onClick={() => setActiveFilter('All')}
+              onClick={resetAllFilters}
             >
               View All Pieces
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

@@ -171,6 +171,7 @@ export default function AdminPanel() {
                     <main className="admin-category-content-box">
                         <Dashboard
                             designs={designs}
+                            categories={categories}
                             onDesignSelect={setSelectedDesign}
                             onDeleteDesign={handleDeleteDesign}
                             selectedDesign={selectedDesign}

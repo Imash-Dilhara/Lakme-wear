@@ -1,3 +1,4 @@
+import { useState, useMemo } from 'react';
 import './dashboard.css';
 import { SectionLoader } from '../components/PageLoader';
 
@@ -16,12 +17,55 @@ const resolveImageSrc = (image) => {
 
 export default function Dashboard({
     designs = [],
+    categories = [],
     onDesignSelect,
     onDeleteDesign,
     selectedDesign,
     stats,
     loading,
 }) {
+    const [selectedCategory, setSelectedCategory] = useState('All');
+    const [minPrice, setMinPrice] = useState('');
+    const [maxPrice, setMaxPrice] = useState('');
+    const [sortBy, setSortBy] = useState('newest');
+
+    const maxBound = useMemo(() => {
+        if (designs.length === 0) return 10000;
+        const prices = designs.map((d) => Number(d.price) || 0);
+        return Math.max(...prices, 1000);
+    }, [designs]);
+
+    const sliderValue = maxPrice === '' ? maxBound : Math.min(Number(maxPrice) || 0, maxBound);
+
+    const filteredDesigns = useMemo(() => {
+        const minVal = minPrice === '' ? null : Number(minPrice);
+        const maxVal = maxPrice === '' ? null : Number(maxPrice);
+
+        const list = designs.filter((item) => {
+            if (selectedCategory !== 'All' && item.type !== selectedCategory) return false;
+            const price = Number(item.price) || 0;
+            if (minVal !== null && !Number.isNaN(minVal) && price < minVal) return false;
+            if (maxVal !== null && !Number.isNaN(maxVal) && price > maxVal) return false;
+            return true;
+        });
+
+        if (sortBy === 'price-asc') {
+            return [...list].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+        }
+        if (sortBy === 'price-desc') {
+            return [...list].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+        }
+        return list;
+    }, [designs, selectedCategory, minPrice, maxPrice, sortBy]);
+
+    const hasActiveFilter = selectedCategory !== 'All' || minPrice !== '' || maxPrice !== '' || sortBy !== 'newest';
+
+    const handleResetFilters = () => {
+        setSelectedCategory('All');
+        setMinPrice('');
+        setMaxPrice('');
+        setSortBy('newest');
+    };
 
     return (
         <section className="dashboard-main-box" id="dashboard">
@@ -54,8 +98,95 @@ export default function Dashboard({
                         <p className="admin-section-eyebrow">Catalog Overview</p>
                         <h1 className="admin-section-title">All Designs</h1>
                     </div>
-                    <span className="admin-section-subtitle">Click a piece to inspect, edit, or delete</span>
+                    <span className="admin-section-subtitle">
+                        {filteredDesigns.length} of {designs.length} {designs.length === 1 ? 'piece' : 'pieces'}
+                    </span>
                 </div>
+
+                {/* Live Value & Category Filter Toolbar */}
+                {!loading && designs.length > 0 && (
+                    <div className="dashboard-filter-bar" aria-label="Filter designs by value and category">
+                        <div className="dashboard-filter-slider">
+                            <div className="dashboard-filter-slider-head">
+                                <label htmlFor="admin-price-range">Max Value</label>
+                                <span>Up to Rs. {sliderValue.toLocaleString()}</span>
+                            </div>
+                            <input
+                                id="admin-price-range"
+                                type="range"
+                                min={0}
+                                max={maxBound}
+                                step={maxBound >= 1000 ? 100 : 10}
+                                value={sliderValue}
+                                onChange={(e) => {
+                                    const val = Number(e.target.value);
+                                    setMaxPrice(val >= maxBound ? '' : String(val));
+                                }}
+                            />
+                        </div>
+
+                        <div className="dashboard-filter-field">
+                            <label htmlFor="admin-min-price">Min (Rs.)</label>
+                            <input
+                                id="admin-min-price"
+                                type="number"
+                                min="0"
+                                placeholder="0"
+                                value={minPrice}
+                                onChange={(e) => setMinPrice(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="dashboard-filter-field">
+                            <label htmlFor="admin-max-price">Max (Rs.)</label>
+                            <input
+                                id="admin-max-price"
+                                type="number"
+                                min="0"
+                                placeholder={String(maxBound)}
+                                value={maxPrice}
+                                onChange={(e) => setMaxPrice(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="dashboard-filter-field">
+                            <label htmlFor="admin-category-filter">Category</label>
+                            <select
+                                id="admin-category-filter"
+                                value={selectedCategory}
+                                onChange={(e) => setSelectedCategory(e.target.value)}
+                            >
+                                <option value="All">All Categories</option>
+                                {categories.map((cat) => (
+                                    <option key={cat.id} value={cat.type}>{cat.type}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="dashboard-filter-field">
+                            <label htmlFor="admin-sort-filter">Sort Value</label>
+                            <select
+                                id="admin-sort-filter"
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value)}
+                            >
+                                <option value="newest">Newest</option>
+                                <option value="price-asc">Low to High</option>
+                                <option value="price-desc">High to Low</option>
+                            </select>
+                        </div>
+
+                        {hasActiveFilter && (
+                            <button
+                                type="button"
+                                className="dashboard-filter-reset"
+                                onClick={handleResetFilters}
+                            >
+                                Reset
+                            </button>
+                        )}
+                    </div>
+                )}
 
                 {loading ? (
                     <SectionLoader text="Loading designs..." cards={3} />
@@ -63,9 +194,20 @@ export default function Dashboard({
                     <div className="dashboard-empty-state">
                         <p>No designs saved in the database yet. Upload a design below and click <strong>Save All</strong> to publish it.</p>
                     </div>
+                ) : filteredDesigns.length === 0 ? (
+                    <div className="dashboard-empty-state">
+                        <p>No designs match the selected value or category filter.</p>
+                        <button
+                            type="button"
+                            className="dashboard-filter-reset dashboard-filter-reset--inline"
+                            onClick={handleResetFilters}
+                        >
+                            Reset Filters
+                        </button>
+                    </div>
                 ) : (
                     <div className="dashboard-content-box">
-                        {designs.map((item) => (
+                        {filteredDesigns.map((item) => (
                             <article
                                 key={item.id}
                                 onClick={() => onDesignSelect(item)}
