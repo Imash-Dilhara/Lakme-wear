@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAlert } from '../components/useAlert';
 
 import './aboutDetails.css';
 
@@ -10,6 +11,7 @@ const placeholder = {
 
 export default function About() {
 
+    const { showAlert } = useAlert();
     const [isChanged, setIsChanged] = useState(false);
 
     const [aboutDetails, setAboutDetails] = useState({
@@ -24,9 +26,13 @@ export default function About() {
         setIsChanged(true);
     };
 
-    const handleSaveAdminDetials = () => {
+    const handleSaveAdminDetials = async () => {
         if (isChanged) {
-            alert('Admin Changes save !');
+            await showAlert({
+                type: 'success',
+                title: 'Details Saved',
+                message: 'Store contact details have been saved.',
+            });
             setIsChanged(false);
         }
     };

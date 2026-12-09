@@ -1,0 +1,191 @@
+/* ===========================
+   LAKME – Luxury Alert & Confirm Modal
+   =========================== */
+
+.lakme-alert-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background-color: rgba(26, 26, 26, 0.48);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  animation: lakmeAlertFade 0.22s ease forwards;
+}
+
+@keyframes lakmeAlertFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.lakme-alert-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-strong);
+  overflow: hidden;
+  position: relative;
+  animation: lakmeAlertPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lakmeAlertPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lakme-alert-top-bar {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--color-gold-light), var(--color-gold), var(--color-gold-dark));
+}
+
+.lakme-alert-card--error .lakme-alert-top-bar,
+.lakme-alert-card--danger .lakme-alert-top-bar {
+  background: linear-gradient(90deg, #d98276, #9e3a2b, #7a261a);
+}
+
+.lakme-alert-body {
+  padding: 2rem 1.85rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.lakme-alert-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-gold-light);
+  color: var(--color-gold-dark);
+  margin-bottom: 0.2rem;
+}
+
+.lakme-alert-card--error .lakme-alert-icon,
+.lakme-alert-card--danger .lakme-alert-icon {
+  background-color: rgba(158, 58, 43, 0.08);
+  border-color: rgba(158, 58, 43, 0.28);
+  color: #9e3a2b;
+}
+
+.lakme-alert-eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-gold-dark);
+}
+
+.lakme-alert-card--error .lakme-alert-eyebrow,
+.lakme-alert-card--danger .lakme-alert-eyebrow {
+  color: #9e3a2b;
+}
+
+.lakme-alert-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: var(--color-charcoal);
+  line-height: 1.2;
+}
+
+.lakme-alert-message {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 300;
+  color: var(--color-slate);
+  line-height: 1.65;
+  max-width: 340px;
+}
+
+.lakme-alert-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.85rem;
+}
+
+.lakme-alert-btn {
+  flex: 1;
+  min-width: 110px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.lakme-alert-btn--primary {
+  background-color: var(--color-charcoal);
+  border: 1px solid var(--color-charcoal);
+  color: var(--color-white);
+}
+
+.lakme-alert-btn--primary:hover {
+  background-color: var(--color-gold-dark);
+  border-color: var(--color-gold-dark);
+  transform: translateY(-1px);
+}
+
+.lakme-alert-btn--danger {
+  background-color: #9e3a2b;
+  border: 1px solid #9e3a2b;
+  color: var(--color-white);
+}
+
+.lakme-alert-btn--danger:hover {
+  background-color: #7d291d;
+  border-color: #7d291d;
+  transform: translateY(-1px);
+}
+
+.lakme-alert-btn--cancel {
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-slate);
+}
+
+.lakme-alert-btn--cancel:hover {
+  border-color: var(--color-charcoal);
+  color: var(--color-charcoal);
+  background-color: var(--color-ivory);
+}
+
+@media (max-width: 420px) {
+  .lakme-alert-body {
+    padding: 1.5rem 1.25rem 1.35rem;
+  }
+
+  .lakme-alert-title {
+    font-size: 1.4rem;
+  }
+
+  .lakme-alert-actions {
+    flex-direction: column-reverse;
+  }
+
+  .lakme-alert-btn {
+    width: 100%;
+  }
+}

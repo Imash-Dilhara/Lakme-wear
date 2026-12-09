@@ -1,11 +1,13 @@
 import './addDesign.css';
 
 import { useState, useRef } from 'react';
+import { useAlert } from '../components/useAlert';
 
 const banners = ['NEW', 'BEST SELLER', 'DISCOUNT', 'SOLD OUT', 'LIMITED EDITION', 'TRENDING', 'PRE-ORDER', 'RESTOCKED', 'CLEARANCE', 'ONLY A FEW LEFT'];
 
 export default function AddDesign({ addDesign, setAddDesign, categories = [] }) {
 
+    const { showAlert } = useAlert();
     const [uploadImage, setUploadImage] = useState(null);
     const [previewURL, setPreviewURL] = useState(null);
     const fileInputRef = useRef(null);
@@ -67,11 +69,17 @@ export default function AddDesign({ addDesign, setAddDesign, categories = [] }) 
         resetForm();
     };
 
-    const handleAddDesign = () => {
-        if (addDesignDetails.designName.trim() !== '' && Number(addDesignDetails.price) > 0 && uploadImage && effectiveDesignType) {
-            setAddDesign([...addDesign, { ...addDesignDetails, designType: effectiveDesignType }]);
-            resetForm();
+    const handleAddDesign = async () => {
+        if (!uploadImage || addDesignDetails.designName.trim() === '' || Number(addDesignDetails.price) <= 0 || !effectiveDesignType) {
+            await showAlert({
+                type: 'warning',
+                title: 'Incomplete Design Details',
+                message: 'Please select an image, enter a design name, set a valid price, and choose a category.',
+            });
+            return;
         }
+        setAddDesign([...addDesign, { ...addDesignDetails, designType: effectiveDesignType }]);
+        resetForm();
     };
 
     return (

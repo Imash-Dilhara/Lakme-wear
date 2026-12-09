@@ -9,11 +9,13 @@ import AddEditPanel from './AddEditPanel';
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useAlert } from '../components/useAlert';
 
 const api_url = import.meta.env.VITE_API_URL;
 
 export default function AdminPanel() {
 
+    const { showAlert, showConfirm } = useAlert();
     const [activeCategory, setActiveCategory] = useState('Dashboard');
     const [menuOpen, setMenuOpen] = useState(false);
     const [selectedDesign, setSelectedDesign] = useState(null);
@@ -49,16 +51,32 @@ export default function AdminPanel() {
     }, []);
 
     const handleDeleteDesign = async (designId) => {
-        if (!confirm('Do you want to delete this design?')) return;
+        const agreed = await showConfirm({
+            title: 'Delete Design',
+            message: 'Are you sure you want to permanently remove this design from the database?',
+            confirmText: 'Delete',
+            cancelText: 'Cancel',
+            danger: true,
+        });
+        if (!agreed) return;
         try {
             const response = await axios.delete(`${api_url}/api/remove-design/${designId}`);
             if (response.data.success) {
                 setDesigns((prev) => prev.filter((item) => item.id !== designId));
                 setSelectedDesign((prev) => (prev && prev.id === designId ? null : prev));
+                await showAlert({
+                    type: 'success',
+                    title: 'Design Deleted',
+                    message: 'The design has been removed from the database.',
+                });
             }
         } catch (e) {
             console.error('Delete Design:', e);
-            alert('Failed to delete design!');
+            await showAlert({
+                type: 'error',
+                title: 'Delete Failed',
+                message: 'Could not delete the design. Please try again.',
+            });
         }
     };
 

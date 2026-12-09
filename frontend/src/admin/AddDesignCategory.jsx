@@ -2,11 +2,13 @@ import './addDesignCategory.css';
 import axios from 'axios';
 
 import { useState } from 'react';
+import { useAlert } from '../components/useAlert';
 
 const api_url = import.meta.env.VITE_API_URL;
 
 export default function AddDesignCategory({ categories = [], setCategories }) {
 
+    const { showAlert, showConfirm } = useAlert();
     const [addingType, setAddingType] = useState('');
 
     const handleCategory = async () => {
@@ -19,9 +21,18 @@ export default function AddDesignCategory({ categories = [], setCategories }) {
 
                 const getAll = await axios.get(`${api_url}/api/getAll-category`);
                 setCategories(getAll.data);
+                await showAlert({
+                    type: 'success',
+                    title: 'Category Added',
+                    message: 'New design category has been saved to the database.',
+                });
             } catch (e) {
                 console.error(e);
-                alert('Some error to upload to DB!');
+                await showAlert({
+                    type: 'error',
+                    title: 'Upload Failed',
+                    message: 'Could not save the category to the database.',
+                });
             }
         }
     };
@@ -34,17 +45,33 @@ export default function AddDesignCategory({ categories = [], setCategories }) {
 
     const handleRemoveCategory = async (type_id) => {
         try {
-            if (confirm('Do you want to remove this category ? ')) {
+            const agreed = await showConfirm({
+                title: 'Remove Category',
+                message: 'Are you sure you want to remove this design category?',
+                confirmText: 'Remove',
+                cancelText: 'Cancel',
+                danger: true,
+            });
+            if (agreed) {
                 const response = await axios.delete(`${api_url}/api/remove-category/${type_id}`);
 
                 if (response.data.success) {
                     const updateTypes = categories.filter((item) => item.id !== type_id);
                     setCategories(updateTypes);
+                    await showAlert({
+                        type: 'success',
+                        title: 'Category Removed',
+                        message: 'The category was removed successfully.',
+                    });
                 }
             }
         } catch (e) {
             console.error('Remove Category : ', e);
-            alert('Failed to remove category!');
+            await showAlert({
+                type: 'error',
+                title: 'Remove Failed',
+                message: 'Failed to remove the category. Please try again.',
+            });
         }
     };
 

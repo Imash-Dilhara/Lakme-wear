@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
+import { useAlert } from '../components/useAlert';
 import './addEditPanel.css';
 
 const api_url = import.meta.env.VITE_API_URL;
@@ -14,6 +15,7 @@ const fileToBase64 = (file) =>
 
 export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }) {
 
+    const { showAlert, showConfirm } = useAlert();
     const [saving, setSaving] = useState(false);
 
     const handleRemoveDesign = (index) => {
@@ -25,8 +27,14 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
         setAddDesign(temp);
     };
 
-    const handleClearAll = () => {
-        const agree = confirm('Do you want to clear all!');
+    const handleClearAll = async () => {
+        const agree = await showConfirm({
+            title: 'Clear Upload Queue',
+            message: 'Remove all queued designs from the upload slot?',
+            confirmText: 'Clear All',
+            cancelText: 'Keep',
+            danger: true,
+        });
         if (agree) {
             addDesign.forEach((item) => {
                 if (item.url) URL.revokeObjectURL(item.url);
@@ -74,9 +82,17 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
         setSaving(false);
 
         if (failedItems.length > 0) {
-            alert(`${savedDesigns.length} design(s) saved, ${failedItems.length} failed. Please check the category and try again.`);
+            await showAlert({
+                type: 'warning',
+                title: 'Partially Saved',
+                message: `${savedDesigns.length} design(s) saved, ${failedItems.length} failed. Please check the category and try again.`,
+            });
         } else {
-            alert(`${savedDesigns.length} design(s) saved to database successfully!`);
+            await showAlert({
+                type: 'success',
+                title: 'Designs Published',
+                message: `${savedDesigns.length} design(s) saved to the database successfully.`,
+            });
         }
     };
 

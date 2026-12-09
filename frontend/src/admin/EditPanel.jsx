@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
+import { useAlert } from '../components/useAlert';
 
 import './editPanel.css';
 
@@ -21,6 +22,7 @@ export default function EditPanel({
     onDeleteDesign,
 }) {
 
+    const { showAlert } = useAlert();
     const [isChanged, setIsChanged] = useState(false);
     const [saving, setSaving] = useState(false);
 
@@ -54,11 +56,19 @@ export default function EditPanel({
             if (response.data.success && response.data.design) {
                 if (onDesignUpdated) onDesignUpdated(response.data.design);
                 setIsChanged(false);
-                alert('Design details updated successfully!');
+                await showAlert({
+                    type: 'success',
+                    title: 'Design Updated',
+                    message: 'Design details have been saved successfully.',
+                });
             }
         } catch (e) {
             console.error('Update Design:', e);
-            alert('Failed to update design details!');
+            await showAlert({
+                type: 'error',
+                title: 'Update Failed',
+                message: 'Failed to update design details. Please try again.',
+            });
         } finally {
             setSaving(false);
         }

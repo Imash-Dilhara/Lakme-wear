@@ -1,4 +1,5 @@
 import './dashboard.css';
+import { SectionLoader } from '../components/PageLoader';
 
 const api_url = import.meta.env.VITE_API_URL;
 
@@ -57,7 +58,7 @@ export default function Dashboard({
                 </div>
 
                 {loading ? (
-                    <p className="dashboard-empty-state">Loading designs from database...</p>
+                    <SectionLoader text="Loading designs..." cards={3} />
                 ) : designs.length === 0 ? (
                     <div className="dashboard-empty-state">
                         <p>No designs saved in the database yet. Upload a design below and click <strong>Save All</strong> to publish it.</p>

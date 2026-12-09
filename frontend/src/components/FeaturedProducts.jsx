@@ -1,6 +1,7 @@
 import './FeaturedProducts.css';
 import { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
+import { SectionLoader } from './PageLoader';
 
 const api_url = import.meta.env.VITE_API_URL;
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
@@ -95,9 +96,7 @@ export default function FeaturedProducts() {
 
         {/* Grid */}
         {loading ? (
-          <div className="products__empty">
-            <p>Loading collection...</p>
-          </div>
+          <SectionLoader text="Loading collection..." cards={4} />
         ) : filtered.length === 0 ? (
           <div className="products__empty">
             <p>
