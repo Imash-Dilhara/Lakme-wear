@@ -5,6 +5,14 @@ import axios from 'axios';
 const api_url = import.meta.env.VITE_API_URL;
 const DEFAULT_ARRIVAL_IMAGE = '/test2.png';
 
+const formatExclusiveDesigns = (lastId) => {
+  const id = Number(lastId) || 0;
+  if (id > 50) {
+    return `${Math.floor(id / 50) * 50}+`;
+  }
+  return String(id);
+};
+
 export default function Hero() {
   const textRef = useRef(null);
   const [fromDB, setFromDB] = useState({
@@ -29,7 +37,7 @@ export default function Hero() {
         ]);
         setFromDB((prev) => ({
           ...prev,
-          exclusiveDesign: statsRes.data?.totalDesigns ?? 0,
+          exclusiveDesign: statsRes.data?.lastDesignId ?? 0,
           collection: statsRes.data?.totalCategories ?? 0,
         }));
         if (arrivalRes.data?.exists && arrivalRes.data?.image) {
@@ -84,7 +92,7 @@ export default function Hero() {
 
           <div className="hero__stats">
             <div className="hero__stat">
-              <span className="hero__stat-num">{fromDB.exclusiveDesign}+</span>
+              <span className="hero__stat-num">{formatExclusiveDesigns(fromDB.exclusiveDesign)}</span>
               <span className="hero__stat-label">Exclusive Designs</span>
             </div>
             <div className="hero__stat-divider" />

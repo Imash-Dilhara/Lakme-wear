@@ -6,6 +6,7 @@ from typing import Optional
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from db import engine, SessionLocal
@@ -139,12 +140,14 @@ def remove_uploaded_file(image_path: Optional[str]) -> None:
 @app.get("/api/dashboard-stats")
 def getDashboardStats(db: Session = Depends(get_db)):
     total_designs = db.query(models.Design).count()
+    last_design_id = db.query(func.max(models.Design.id)).scalar() or 0
     total_categories = db.query(models.Category).count()
     total_banners = db.query(models.Banner).count()
     total_arrivals = db.query(models.Arrival).count()
 
     return {
         "totalDesigns": total_designs,
+        "lastDesignId": last_design_id,
         "totalCollections": total_arrivals,
         "totalCategories": total_categories,
         "totalBanners": total_banners,
