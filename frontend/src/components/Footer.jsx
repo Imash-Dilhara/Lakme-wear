@@ -1,6 +1,10 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import './Footer.css';
 
 import logo from '../assets/logo-with-name.png';
+
+const api_url = import.meta.env.VITE_API_URL;
 
 const LINKS = {
   Shop:    ['New Arrivals', 'Evening Wear', 'Day Wear', 'Office Couture', 'Sale'],
@@ -15,10 +19,25 @@ const SOCIALS = [
   { label: 'Whatsapp', href: '#', icon: <WhatsAppIcon /> },
 ];
 
+const QUICK_TOPICS = [
+  'Order Inquiry',
+  'Custom Tailoring',
+  'Size & Styling',
+  'General Inquiry',
+];
+
 const CURRENT_YEAR = new Date().getFullYear();
+const STORE_EMAIL = 'Lakmewear@gmail.com';
+
+const buildGmailUrl = (subject, body) =>
+  `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(STORE_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+const buildMailtoUrl = (subject, body) =>
+  `mailto:${STORE_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
 export default function Footer() {
   const year = CURRENT_YEAR;
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
 
   return (
     <footer className="footer" id="about" role="contentinfo">
@@ -80,7 +99,13 @@ export default function Footer() {
             </li>
             <li>
               <span className="footer__contact-label">Email</span>
-              <a href="mailto:Lakmewear@gmail.com" className="footer__nav-link">Lakmewear@gmail.com</a>
+              <button
+                type="button"
+                className="footer__nav-link footer__email-trigger"
+                onClick={() => setEmailModalOpen(true)}
+              >
+                {STORE_EMAIL}
+              </button>
             </li>
             <li>
               <span className="footer__contact-label">Phone</span>
@@ -102,7 +127,262 @@ export default function Footer() {
           </div>
         </div>
       </div>
+
+      {emailModalOpen && (
+        <EmailComposeModal onClose={() => setEmailModalOpen(false)} />
+      )}
     </footer>
+  );
+}
+
+function EmailComposeModal({ onClose }) {
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    subject: QUICK_TOPICS[0],
+    message: '',
+  });
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sentState, setSentState] = useState(null); // { mode: 'smtp' | 'client_handoff', gmailUrl, mailtoUrl }
+
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (error) setError('');
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!form.name.trim()) {
+      setError('Please enter your name.');
+      return;
+    }
+    if (!emailRegex.test(form.email.trim())) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!form.message.trim()) {
+      setError('Please write your message before sending.');
+      return;
+    }
+
+    const formattedSubject = form.subject.trim() || 'Inquiry - LAKME Luxury Fashion';
+    const formattedBody =
+      `Hello LAKME Team,\n\n${form.message.trim()}\n\nWarm regards,\n${form.name.trim()}\n${form.email.trim()}`;
+    const gmailUrl = buildGmailUrl(formattedSubject, formattedBody);
+    const mailtoUrl = buildMailtoUrl(formattedSubject, formattedBody);
+
+    setSending(true);
+    setError('');
+    try {
+      const res = await axios.post(`${api_url}/api/send-email`, {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        subject: formattedSubject,
+        message: form.message.trim(),
+      });
+
+      if (res.data?.delivered) {
+        setSentState({ mode: 'smtp', gmailUrl, mailtoUrl });
+      } else {
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isMobile) {
+          window.location.href = mailtoUrl;
+        } else {
+          window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+        }
+        setSentState({ mode: 'client_handoff', gmailUrl, mailtoUrl });
+      }
+    } catch (err) {
+      console.error('Send email error:', err);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        window.location.href = mailtoUrl;
+      } else {
+        window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+      }
+      setSentState({ mode: 'client_handoff', gmailUrl, mailtoUrl });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div
+      className="email-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="email-modal-title"
+      onClick={onClose}
+    >
+      <div className="email-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="email-modal__top-bar" />
+
+        <button
+          type="button"
+          className="email-modal__close"
+          aria-label="Close email dialog"
+          onClick={onClose}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        {sentState ? (
+          <div className="email-modal__success">
+            <div className="email-modal__success-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <p className="email-modal__eyebrow">LAKME Concierge</p>
+            <h3 id="email-modal-title" className="email-modal__title">
+              {sentState.mode === 'smtp' ? 'Message Delivered' : 'Ready to Send'}
+            </h3>
+            <p className="email-modal__subtitle">
+              {sentState.mode === 'smtp'
+                ? 'Thank you for writing to LAKME. Our styling team will reply to your email shortly.'
+                : 'Your message has been prepared and opened in Gmail. If it did not open automatically, use the button below.'}
+            </p>
+            <div className="email-modal__success-actions">
+              {sentState.mode !== 'smtp' && (
+                <a
+                  href={sentState.gmailUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="email-modal__btn email-modal__btn--outline"
+                >
+                  Open in Gmail ↗
+                </a>
+              )}
+              <button
+                type="button"
+                className="email-modal__btn email-modal__btn--primary"
+                onClick={onClose}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="email-modal__content">
+            <div className="email-modal__header">
+              <p className="email-modal__eyebrow">LAKME Concierge</p>
+              <h3 id="email-modal-title" className="email-modal__title">Write to Us</h3>
+              <p className="email-modal__to">
+                Direct to <span>{STORE_EMAIL}</span>
+              </p>
+            </div>
+
+            <form className="email-modal__form" onSubmit={handleSubmit} noValidate>
+              <div className="email-modal__topics" role="group" aria-label="Quick subject selection">
+                {QUICK_TOPICS.map((topic) => (
+                  <button
+                    key={topic}
+                    type="button"
+                    className={`email-modal__topic-pill ${form.subject === topic ? 'active' : ''}`}
+                    onClick={() => setForm((prev) => ({ ...prev, subject: topic }))}
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
+
+              <div className="email-modal__row">
+                <div className="email-modal__field">
+                  <label htmlFor="contact-name">Your Name</label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    placeholder="e.g. Amaya Perera"
+                    value={form.name}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+                <div className="email-modal__field">
+                  <label htmlFor="contact-email">Your Email</label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="email-modal__field">
+                <label htmlFor="contact-subject">Subject</label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  placeholder="How can we assist you?"
+                  value={form.subject}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="email-modal__field">
+                <label htmlFor="contact-message">Message</label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows="4"
+                  maxLength={1000}
+                  placeholder="Tell us about the design, size, or occasion you have in mind..."
+                  value={form.message}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              {error && (
+                <p className="email-modal__error" role="alert">{error}</p>
+              )}
+
+              <div className="email-modal__actions">
+                <button
+                  type="button"
+                  className="email-modal__btn email-modal__btn--outline"
+                  disabled={sending}
+                  onClick={onClose}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="email-modal__btn email-modal__btn--primary"
+                  disabled={sending}
+                >
+                  {sending ? 'Sending...' : 'Send Message'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 

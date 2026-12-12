@@ -1,5 +1,9 @@
 import base64
+import html
+import os
+import smtplib
 import uuid
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Optional
 
@@ -71,6 +75,26 @@ class DesignUpdate(BaseModel):
 class ArrivalCreate(BaseModel):
     imageBase64: str
     imageName: Optional[str] = ""
+
+
+class ContactEmailPayload(BaseModel):
+    name: str
+    email: str
+    subject: str
+    message: str
+
+
+def load_backend_env() -> dict:
+    env_path = Path(__file__).resolve().parent / ".env"
+    values = {}
+    if env_path.is_file():
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            values[key.strip()] = val.strip().strip('"').strip("'")
+    return values
 
 
 def serialize_design(design: models.Design) -> dict:
@@ -372,4 +396,76 @@ def removeArrival(db: Session = Depends(get_db)):
     return {
         "success": True,
         "message": "Arrival image removed and reset to default!",
+    }
+
+
+# ==================== Send Contact Email ===================
+@app.post("/api/send-email")
+def sendContactEmail(payload: ContactEmailPayload):
+    sender_name = payload.name.strip()
+    sender_email = payload.email.strip()
+    subject = payload.subject.strip() or "Inquiry - LAKME Luxury Fashion"
+    message_text = payload.message.strip()
+
+    if not sender_name or not sender_email or not message_text:
+        raise HTTPException(status_code=400, detail="Please fill in your name, email, and message.")
+
+    env_vals = load_backend_env()
+    smtp_email = os.getenv("SMTP_EMAIL") or env_vals.get("SMTP_EMAIL", "")
+    smtp_password = os.getenv("SMTP_APP_PASSWORD") or env_vals.get("SMTP_APP_PASSWORD", "")
+    receiver_email = os.getenv("STORE_EMAIL") or env_vals.get("STORE_EMAIL", "Lakmewear@gmail.com")
+
+    if not smtp_email or not smtp_password:
+        return {
+            "success": True,
+            "delivered": False,
+            "mode": "client_handoff",
+            "message": "SMTP not configured; handoff to Gmail/Mail client.",
+        }
+
+    msg = EmailMessage()
+    msg["Subject"] = f"[LAKME Inquiry] {subject}"
+    msg["From"] = f"LAKME Storefront <{smtp_email}>"
+    msg["To"] = receiver_email
+    msg["Reply-To"] = sender_email
+
+    plain_body = (
+        f"New inquiry from LAKME Luxury Fashion website\n\n"
+        f"Name: {sender_name}\n"
+        f"Email: {sender_email}\n"
+        f"Subject: {subject}\n\n"
+        f"Message:\n{message_text}\n"
+    )
+    msg.set_content(plain_body)
+
+    safe_name = html.escape(sender_name)
+    safe_email = html.escape(sender_email)
+    safe_subject = html.escape(subject)
+    safe_message = html.escape(message_text).replace("\n", "<br/>")
+
+    html_body = f"""
+    <div style="background:#faf8f5;padding:32px 16px;font-family:Georgia,serif;color:#1a1a1a;">
+      <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e8e2d9;border-top:3px solid #c9a84c;padding:32px;">
+        <p style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#a07830;margin:0 0 8px;">LAKME Luxury Fashion</p>
+        <h2 style="font-weight:400;font-size:26px;margin:0 0 20px;color:#1a1a1a;">{safe_subject}</h2>
+        <p style="font-family:Arial,sans-serif;font-size:13px;color:#3d3d3d;margin:0 0 6px;"><strong>From:</strong> {safe_name} ({safe_email})</p>
+        <hr style="border:none;border-top:1px solid #e8e2d9;margin:18px 0;"/>
+        <p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.7;color:#1a1a1a;margin:0;">{safe_message}</p>
+      </div>
+    </div>
+    """
+    msg.add_alternative(html_body, subtype="html")
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as server:
+            server.login(smtp_email, smtp_password)
+            server.send_message(msg)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to send email: {exc}")
+
+    return {
+        "success": True,
+        "delivered": True,
+        "mode": "smtp",
+        "message": "Your message has been sent to LAKME Luxury Fashion!",
     }
