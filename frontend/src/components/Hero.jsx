@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 
 const api_url = import.meta.env.VITE_API_URL;
+const DEFAULT_ARRIVAL_IMAGE = '/test2.png';
 
 export default function Hero() {
   const textRef = useRef(null);
@@ -11,7 +12,7 @@ export default function Hero() {
     collection: 0,
     happyClient: '2k',
   });
-  const [heroImage, setHeroImage] = useState('/test2.png');
+  const [heroImage, setHeroImage] = useState(DEFAULT_ARRIVAL_IMAGE);
 
   useEffect(() => {
     const el = textRef.current;
@@ -22,21 +23,24 @@ export default function Hero() {
   useEffect(() => {
     const fetchHeroData = async () => {
       try {
-        const [statsRes, designRes] = await Promise.all([
+        const [statsRes, arrivalRes] = await Promise.all([
           axios.get(`${api_url}/api/dashboard-stats`),
-          axios.get(`${api_url}/api/getAll-design`),
+          axios.get(`${api_url}/api/get-arrival`),
         ]);
         setFromDB((prev) => ({
           ...prev,
           exclusiveDesign: statsRes.data?.totalDesigns ?? 0,
           collection: statsRes.data?.totalCategories ?? 0,
         }));
-        if (Array.isArray(designRes.data) && designRes.data.length > 0 && designRes.data[0].image) {
-          const img = designRes.data[0].image;
+        if (arrivalRes.data?.exists && arrivalRes.data?.image) {
+          const img = arrivalRes.data.image;
           setHeroImage(img.startsWith('/uploads/') ? `${api_url}${img}` : img);
+        } else {
+          setHeroImage(DEFAULT_ARRIVAL_IMAGE);
         }
       } catch (e) {
-        console.error('Failed to load hero stats:', e);
+        console.error('Failed to load hero data:', e);
+        setHeroImage(DEFAULT_ARRIVAL_IMAGE);
       }
     };
 
@@ -100,7 +104,11 @@ export default function Hero() {
         <div className="hero__visual">
           <div className="hero__image-frame">
             <div className="hero__image-inner">
-              <img src={heroImage} alt="Latest LAKME Design" />
+              <img
+                src={heroImage}
+                alt="New Arrival Design"
+                onError={() => setHeroImage(DEFAULT_ARRIVAL_IMAGE)}
+              />
               {/* Gradient art panel instead of real image */}
               <div className="hero__art-panel" aria-hidden="true">
                 <div className="hero__art-overlay" />

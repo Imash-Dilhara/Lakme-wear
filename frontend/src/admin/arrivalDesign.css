@@ -76,6 +76,11 @@
     white-space: nowrap;
 }
 
+.arrival-file-pill--live {
+    border: 1px solid rgba(228, 207, 160, 0.6);
+    color: var(--color-gold-light);
+}
+
 .uploadImage {
     display: none;
 }
@@ -116,10 +121,16 @@
     border: 1px solid var(--color-border);
 }
 
-.arrival-design-content-box .clearBtn:hover {
+.arrival-design-content-box .clearBtn:hover:not(:disabled) {
     border-color: #9e3a2b;
     color: #9e3a2b;
     background-color: rgba(158, 58, 43, 0.05);
+}
+
+.arrival-design-content-box .btn-box button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
 }
 
 @media (max-width: 560px) {

@@ -67,6 +67,11 @@ class DesignUpdate(BaseModel):
     description: Optional[str] = ""
 
 
+class ArrivalCreate(BaseModel):
+    imageBase64: str
+    imageName: Optional[str] = ""
+
+
 def serialize_design(design: models.Design) -> dict:
     return {
         "id": design.id,
@@ -302,4 +307,66 @@ def removeDesign(design_id: int, db: Session = Depends(get_db)):
         "success": True,
         "message": "Design removed successfully!",
         "deleted_id": design_id,
+    }
+
+
+# ==================== Get New Arrival ======================
+@app.get("/api/get-arrival")
+def getArrival(db: Session = Depends(get_db)):
+    arrival = db.query(models.Arrival).order_by(models.Arrival.id.desc()).first()
+    if not arrival or not arrival.image:
+        return {"exists": False, "id": None, "image": None}
+    return {"exists": True, "id": arrival.id, "image": arrival.image}
+
+
+# ============== Add / Replace New Arrival ==================
+@app.post("/api/add-arrival")
+def addArrival(payload: ArrivalCreate, db: Session = Depends(get_db)):
+    if not payload.imageBase64 or not payload.imageBase64.strip():
+        raise HTTPException(status_code=400, detail="Arrival image is required!")
+
+    new_image_url = save_base64_image(payload.imageBase64, payload.imageName or "")
+    existing_rows = db.query(models.Arrival).order_by(models.Arrival.id.asc()).all()
+    old_image_paths = [row.image for row in existing_rows if row.image]
+
+    if existing_rows:
+        primary = existing_rows[0]
+        primary.image = new_image_url
+        for extra in existing_rows[1:]:
+            db.delete(extra)
+        arrival_row = primary
+    else:
+        arrival_row = models.Arrival(image=new_image_url)
+        db.add(arrival_row)
+
+    db.commit()
+    db.refresh(arrival_row)
+
+    for old_path in old_image_paths:
+        if old_path != new_image_url:
+            remove_uploaded_file(old_path)
+
+    return {
+        "success": True,
+        "message": "New arrival image updated successfully!",
+        "arrival": {"id": arrival_row.id, "image": arrival_row.image},
+    }
+
+
+# ==================== Remove New Arrival ===================
+@app.delete("/api/remove-arrival")
+def removeArrival(db: Session = Depends(get_db)):
+    existing_rows = db.query(models.Arrival).all()
+    old_image_paths = [row.image for row in existing_rows if row.image]
+
+    for row in existing_rows:
+        db.delete(row)
+    db.commit()
+
+    for old_path in old_image_paths:
+        remove_uploaded_file(old_path)
+
+    return {
+        "success": True,
+        "message": "Arrival image removed and reset to default!",
     }

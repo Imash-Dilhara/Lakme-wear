@@ -229,7 +229,11 @@ export default function AdminPanel() {
                             }}
                             loading={statsLoading}
                         />
-                        <ArrivalDesign />
+                        <ArrivalDesign
+                            onArrivalChange={(count) =>
+                                setStats((prev) => ({ ...prev, totalCollections: count, totalArrivals: count }))
+                            }
+                        />
                         <AddDesignCategory categories={categories} setCategories={setCategories} />
                         <AddDesign addDesign={addDesign} setAddDesign={setAddDesign} categories={categories} />
                         <About />
