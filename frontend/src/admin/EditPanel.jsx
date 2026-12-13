@@ -50,7 +50,8 @@ export default function EditPanel({
 
     const handleChanges = (e) => {
         const { name, value } = e.target;
-        setSelectedDesign((prev) => ({ ...prev, [name]: value }));
+        const nextValue = name === 'price' ? value.replace(/^0+(?=\d)/, '') : value;
+        setSelectedDesign((prev) => ({ ...prev, [name]: nextValue }));
         setIsChanged(true);
     };
 

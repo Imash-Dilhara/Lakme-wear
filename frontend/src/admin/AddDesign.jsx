@@ -15,7 +15,7 @@ export default function AddDesign({ addDesign, setAddDesign, categories = [] }) 
     const extraInputRef = useRef(null);
     const [addDesignDetails, setAddDesignDetails] = useState({
         designName: '',
-        price: 0.00,
+        price: '',
         designType: '',
         designBanner: 'None',
         description: '',
@@ -40,7 +40,7 @@ export default function AddDesign({ addDesign, setAddDesign, categories = [] }) 
         if (extraInputRef.current) extraInputRef.current.value = '';
         setAddDesignDetails({
             designName: '',
-            price: 0.00,
+            price: '',
             designType: '',
             designBanner: 'None',
             description: '',
@@ -83,9 +83,10 @@ export default function AddDesign({ addDesign, setAddDesign, categories = [] }) 
 
     const handleChangeDesignDetails = (e) => {
         const { name, value } = e.target;
+        const nextValue = name === 'price' ? value.replace(/^0+(?=\d)/, '') : value;
         setAddDesignDetails((prev) => ({
             ...prev,
-            [name]: value,
+            [name]: nextValue,
         }));
     };
 
