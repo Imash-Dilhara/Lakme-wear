@@ -4,6 +4,7 @@ import { useAlert } from '../components/useAlert';
 import './subscribers.css';
 
 const api_url = import.meta.env.VITE_API_URL;
+const SUBSCRIBERS_PER_PAGE = 5;
 
 const formatDate = (isoString) => {
     if (!isoString) return '—';
@@ -20,6 +21,7 @@ export default function Subscribers({ subscribers = [], setSubscribers, onSubscr
 
     const { showAlert, showConfirm } = useAlert();
     const [query, setQuery] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
     const [removingId, setRemovingId] = useState(null);
 
     const filtered = useMemo(() => {
@@ -31,6 +33,19 @@ export default function Subscribers({ subscribers = [], setSubscribers, onSubscr
                 (s.email || '').toLowerCase().includes(q)
         );
     }, [subscribers, query]);
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / SUBSCRIBERS_PER_PAGE));
+    const safePage = Math.min(currentPage, totalPages);
+    const startIndex = (safePage - 1) * SUBSCRIBERS_PER_PAGE;
+    const paginatedSubscribers = filtered.slice(startIndex, startIndex + SUBSCRIBERS_PER_PAGE);
+
+    const showingFrom = filtered.length === 0 ? 0 : startIndex + 1;
+    const showingTo = Math.min(startIndex + SUBSCRIBERS_PER_PAGE, filtered.length);
+
+    const handleSearchChange = (e) => {
+        setQuery(e.target.value);
+        setCurrentPage(1);
+    };
 
     const handleRemove = async (subscriber) => {
         const agreed = await showConfirm({
@@ -90,10 +105,15 @@ export default function Subscribers({ subscribers = [], setSubscribers, onSubscr
                             className="subscribers-search"
                             placeholder="Search by name or email..."
                             value={query}
-                            onChange={(e) => setQuery(e.target.value)}
+                            onChange={handleSearchChange}
                             aria-label="Search subscribers"
                         />
                     </div>
+                    {filtered.length > 0 && (
+                        <span className="subscribers-range-count">
+                            Showing {showingFrom}–{showingTo} of {filtered.length}
+                        </span>
+                    )}
                 </div>
             )}
 
@@ -106,47 +126,87 @@ export default function Subscribers({ subscribers = [], setSubscribers, onSubscr
                     <p>No subscribers match &ldquo;{query}&rdquo;.</p>
                 </div>
             ) : (
-                <div className="subscribers-table-wrap">
-                    <table className="subscribers-table">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Name</th>
-                                <th>Email Address</th>
-                                <th>Subscribed</th>
-                                <th className="subscribers-action-col">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filtered.map((sub, idx) => (
-                                <tr key={sub.id}>
-                                    <td className="subscribers-index" data-label="#">
-                                        {String(idx + 1).padStart(2, '0')}
-                                    </td>
-                                    <td className="subscribers-name" data-label="Name">
-                                        {sub.name}
-                                    </td>
-                                    <td className="subscribers-email" data-label="Email">
-                                        {sub.email}
-                                    </td>
-                                    <td className="subscribers-date" data-label="Subscribed">
-                                        {formatDate(sub.subscribed_at)}
-                                    </td>
-                                    <td className="subscribers-action-col">
-                                        <button
-                                            type="button"
-                                            className="subscribers-remove-btn"
-                                            disabled={removingId === sub.id}
-                                            onClick={() => handleRemove(sub)}
-                                        >
-                                            {removingId === sub.id ? '...' : 'Remove'}
-                                        </button>
-                                    </td>
+                <>
+                    <div className="subscribers-table-wrap">
+                        <table className="subscribers-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Email Address</th>
+                                    <th>Subscribed</th>
+                                    <th className="subscribers-action-col">Action</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                {paginatedSubscribers.map((sub, idx) => (
+                                    <tr key={sub.id}>
+                                        <td className="subscribers-index" data-label="#">
+                                            {String(startIndex + idx + 1).padStart(2, '0')}
+                                        </td>
+                                        <td className="subscribers-name" data-label="Name">
+                                            {sub.name}
+                                        </td>
+                                        <td className="subscribers-email" data-label="Email">
+                                            {sub.email}
+                                        </td>
+                                        <td className="subscribers-date" data-label="Subscribed">
+                                            {formatDate(sub.subscribed_at)}
+                                        </td>
+                                        <td className="subscribers-action-col">
+                                            <button
+                                                type="button"
+                                                className="subscribers-remove-btn"
+                                                disabled={removingId === sub.id}
+                                                onClick={() => handleRemove(sub)}
+                                            >
+                                                {removingId === sub.id ? '...' : 'Remove'}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {totalPages > 1 && (
+                        <div className="subscribers-pagination-bar">
+                            <nav className="subscribers-pages" aria-label="Subscribers pagination">
+                                <button
+                                    type="button"
+                                    className="subscribers-page-btn subscribers-page-btn--nav"
+                                    disabled={safePage === 1}
+                                    onClick={() => setCurrentPage(safePage - 1)}
+                                    aria-label="Previous page"
+                                >
+                                    ‹
+                                </button>
+
+                                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                                    <button
+                                        key={pageNum}
+                                        type="button"
+                                        className={`subscribers-page-btn ${pageNum === safePage ? 'active' : ''}`}
+                                        aria-current={pageNum === safePage ? 'page' : undefined}
+                                        onClick={() => setCurrentPage(pageNum)}
+                                    >
+                                        {pageNum}
+                                    </button>
+                                ))}
+
+                                <button
+                                    type="button"
+                                    className="subscribers-page-btn subscribers-page-btn--nav"
+                                    disabled={safePage === totalPages}
+                                    onClick={() => setCurrentPage(safePage + 1)}
+                                    aria-label="Next page"
+                                >
+                                    ›
+                                </button>
+                            </nav>
+                        </div>
+                    )}
+                </>
             )}
         </section>
     );
