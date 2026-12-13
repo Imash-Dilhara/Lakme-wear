@@ -16,7 +16,7 @@ const formatDate = (isoString) => {
     });
 };
 
-export default function Subscribers({ subscribers = [], setSubscribers }) {
+export default function Subscribers({ subscribers = [], setSubscribers, onSubscriberRemoved }) {
 
     const { showAlert, showConfirm } = useAlert();
     const [query, setQuery] = useState('');
@@ -47,6 +47,7 @@ export default function Subscribers({ subscribers = [], setSubscribers }) {
             const response = await axios.delete(`${api_url}/api/remove-subscriber/${subscriber.id}`);
             if (response.data?.success) {
                 setSubscribers((prev) => prev.filter((item) => item.id !== subscriber.id));
+                if (onSubscriberRemoved) onSubscriberRemoved(subscriber.id);
                 await showAlert({
                     type: 'success',
                     title: 'Subscriber Removed',

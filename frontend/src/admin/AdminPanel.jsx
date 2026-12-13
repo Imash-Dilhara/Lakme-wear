@@ -4,6 +4,7 @@ import ArrivalDesign from './ArrivalDesign';
 import AddDesignCategory from './AddDesignCategory';
 import AddDesign from './AddDesign';
 import Subscribers from './Subscribers';
+import Reviews from './Reviews';
 import About from './AboutDetails';
 import EditPanel from './EditPanel';
 import AddEditPanel from './AddEditPanel';
@@ -20,6 +21,7 @@ const ADMIN_SECTIONS = [
     { id: 'design-category', name: 'Add Design Category' },
     { id: 'addNew-design', name: 'Add Design' },
     { id: 'subscribers', name: 'Subscribers' },
+    { id: 'client-reviews', name: 'Client Reviews' },
     { id: 'about-details', name: 'About Details' },
 ];
 
@@ -33,6 +35,7 @@ export default function AdminPanel() {
     const [categories, setCategories] = useState([]);
     const [designs, setDesigns] = useState([]);
     const [subscribers, setSubscribers] = useState([]);
+    const [reviews, setReviews] = useState([]);
     const [stats, setStats] = useState({
         totalDesigns: 0,
         totalCollections: 0,
@@ -80,15 +83,17 @@ export default function AdminPanel() {
     useEffect(() => {
         const fetchAdminData = async () => {
             try {
-                const [catRes, designRes, subRes, statsRes] = await Promise.all([
+                const [catRes, designRes, subRes, revRes, statsRes] = await Promise.all([
                     axios.get(`${api_url}/api/getAll-category`),
                     axios.get(`${api_url}/api/getAll-design`),
                     axios.get(`${api_url}/api/getAll-subscribers`),
+                    axios.get(`${api_url}/api/getAll-reviews`),
                     axios.get(`${api_url}/api/dashboard-stats`),
                 ]);
                 setCategories(catRes.data);
                 setDesigns(designRes.data);
                 setSubscribers(subRes.data);
+                setReviews(revRes.data);
                 setStats(statsRes.data);
             } catch (e) {
                 console.error('Failed to load admin data:', e);
@@ -145,7 +150,8 @@ export default function AdminPanel() {
         { id: 3, name: 'Add Design Category', link: '#design-category', icon: <TagIcon /> },
         { id: 4, name: 'Add Design', link: '#addNew-design', icon: <UploadIcon /> },
         { id: 5, name: 'Subscribers', link: '#subscribers', icon: <MailIcon /> },
-        { id: 6, name: 'About Details', link: '#about-details', icon: <InfoIcon /> },
+        { id: 6, name: 'Client Reviews', link: '#client-reviews', icon: <StarNavIcon /> },
+        { id: 7, name: 'About Details', link: '#about-details', icon: <InfoIcon /> },
     ];
 
     const inspectorMode = selectedDesign
@@ -242,7 +248,14 @@ export default function AdminPanel() {
                         />
                         <AddDesignCategory categories={categories} setCategories={setCategories} />
                         <AddDesign addDesign={addDesign} setAddDesign={setAddDesign} categories={categories} />
-                        <Subscribers subscribers={subscribers} setSubscribers={setSubscribers} />
+                        <Subscribers
+                            subscribers={subscribers}
+                            setSubscribers={setSubscribers}
+                            onSubscriberRemoved={(subId) =>
+                                setReviews((prev) => prev.filter((r) => r.s_id !== subId))
+                            }
+                        />
+                        <Reviews reviews={reviews} setReviews={setReviews} />
                         <About />
                     </main>
 
@@ -335,6 +348,14 @@ function MailIcon() {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <rect x="3" y="5" width="18" height="14" rx="2" />
             <polyline points="3 7 12 13 21 7" />
+        </svg>
+    );
+}
+
+function StarNavIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
         </svg>
     );
 }

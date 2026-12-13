@@ -114,12 +114,35 @@ class SubscriberCreate(BaseModel):
     email: str
 
 
+class ReviewCreate(BaseModel):
+    email: str
+    rating: int
+    comment: str
+    role: Optional[str] = "Verified Client"
+
+
 def serialize_subscriber(sub: models.Subscriber) -> dict:
     return {
         "id": sub.id,
         "name": sub.name,
         "email": sub.email,
         "subscribed_at": sub.subscribed_at.isoformat() if sub.subscribed_at else "",
+    }
+
+
+def serialize_review(rev: models.Review) -> dict:
+    sub_name = rev.fk_subscriber.name if rev.fk_subscriber else "Client"
+    sub_email = rev.fk_subscriber.email if rev.fk_subscriber else ""
+    return {
+        "id": rev.id,
+        "s_id": rev.s_id,
+        "name": sub_name,
+        "email": sub_email,
+        "initial": (sub_name.strip()[:1] or "L").upper(),
+        "role": rev.role or "Verified Client",
+        "rating": rev.rating,
+        "text": rev.comment,
+        "created_at": rev.created_at.isoformat() if rev.created_at else "",
     }
 
 
@@ -636,4 +659,66 @@ def removeSubscriber(subscriber_id: int, db: Session = Depends(get_db)):
         "success": True,
         "message": "Subscriber removed successfully!",
         "deleted_id": subscriber_id,
+    }
+
+
+# ================= Client Reviews (Subscribers Only) =======
+@app.get("/api/getAll-reviews")
+def getAllReviews(db: Session = Depends(get_db)):
+    reviews = db.query(models.Review).order_by(models.Review.id.desc()).all()
+    return [serialize_review(r) for r in reviews]
+
+
+@app.post("/api/add-review")
+def addReview(payload: ReviewCreate, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    comment = payload.comment.strip()
+    role = (payload.role or "").strip() or "Verified Client"
+
+    if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+
+    subscriber = db.query(models.Subscriber).filter(models.Subscriber.email == email).first()
+    if not subscriber:
+        raise HTTPException(
+            status_code=403,
+            detail="Only subscribed members can post a review. Please subscribe to our newsletter first!",
+        )
+
+    if payload.rating < 1 or payload.rating > 5:
+        raise HTTPException(status_code=400, detail="Please select a star rating between 1 and 5.")
+
+    if not comment:
+        raise HTTPException(status_code=400, detail="Please write your review comment.")
+
+    new_review = models.Review(
+        s_id=subscriber.id,
+        role=role[:100],
+        rating=payload.rating,
+        comment=comment[:600],
+    )
+    db.add(new_review)
+    db.commit()
+    db.refresh(new_review)
+
+    return {
+        "success": True,
+        "message": "Thank you for sharing your review with LAKME!",
+        "review": serialize_review(new_review),
+    }
+
+
+@app.delete("/api/remove-review/{review_id}")
+def removeReview(review_id: int, db: Session = Depends(get_db)):
+    review = db.query(models.Review).filter(models.Review.id == review_id).first()
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found!")
+
+    db.delete(review)
+    db.commit()
+
+    return {
+        "success": True,
+        "message": "Review removed successfully!",
+        "deleted_id": review_id,
     }

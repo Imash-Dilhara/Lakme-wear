@@ -73,3 +73,25 @@ class Subscriber(Base):
     name = Column(String(150), nullable=False)
     email = Column(String(255), nullable=False, unique=True, index=True)
     subscribed_at = Column(DateTime, default=datetime.utcnow)
+
+    fk_reviews = relationship(
+        'Review',
+        back_populates='fk_subscriber',
+        cascade='all, delete-orphan',
+        passive_deletes=True,
+        order_by='Review.id.desc()',
+    )
+
+
+# ================ Client Review table =============
+class Review(Base):
+    __tablename__ = 'review'
+
+    id = Column(Integer, primary_key=True, index=True)
+    s_id = Column(Integer, ForeignKey('subscriber.id', ondelete='CASCADE'), nullable=False, index=True)
+    role = Column(String(100), default='Verified Client')
+    rating = Column(Integer, nullable=False)
+    comment = Column(String(600), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    fk_subscriber = relationship('Subscriber', back_populates='fk_reviews')

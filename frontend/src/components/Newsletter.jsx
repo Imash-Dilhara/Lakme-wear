@@ -36,6 +36,12 @@ export default function Newsletter() {
       });
 
       if (response.data?.success) {
+        try {
+          localStorage.setItem('lakme_subscriber_email', cleanEmail.toLowerCase());
+          window.dispatchEvent(new Event('lakme-subscribed'));
+        } catch {
+          // ignore storage errors
+        }
         setSavedName(cleanName);
         setName('');
         setEmail('');
