@@ -1,0 +1,249 @@
+/* ===========================
+   LAKME Admin – Subscribers Table
+   =========================== */
+
+.subscribers-main-box {
+    width: 100%;
+}
+
+.subscribers-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.subscribers-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 360px;
+}
+
+.subscribers-search-wrap svg {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-muted);
+    pointer-events: none;
+}
+
+.subscribers-search {
+    width: 100%;
+    padding: 0.65rem 0.9rem 0.65rem 2.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background-color: var(--color-ivory);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    color: var(--color-charcoal);
+    outline: none;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.subscribers-search::placeholder {
+    color: var(--color-muted);
+    font-weight: 300;
+}
+
+.subscribers-search:focus {
+    border-color: var(--color-gold);
+    background-color: var(--color-white);
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14);
+}
+
+.subscribers-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background-color: var(--color-white);
+}
+
+.subscribers-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: var(--font-body);
+}
+
+.subscribers-table thead {
+    background-color: var(--color-cream);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.subscribers-table th {
+    padding: 0.85rem 1rem;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+    white-space: nowrap;
+}
+
+.subscribers-table td {
+    padding: 0.9rem 1rem;
+    font-size: 0.88rem;
+    color: var(--color-charcoal);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.subscribers-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.subscribers-table tbody tr {
+    transition: background-color var(--transition-fast);
+}
+
+.subscribers-table tbody tr:hover {
+    background-color: var(--color-ivory);
+}
+
+.subscribers-index {
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    width: 48px;
+}
+
+.subscribers-name {
+    font-weight: 500;
+    color: var(--color-charcoal);
+}
+
+.subscribers-email {
+    color: var(--color-slate);
+    word-break: break-word;
+}
+
+.subscribers-date {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+}
+
+.subscribers-action-col {
+    text-align: right;
+    width: 110px;
+}
+
+.subscribers-remove-btn {
+    padding: 0.4rem 0.85rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9e3a2b;
+    background-color: rgba(158, 58, 43, 0.06);
+    border: 1px solid rgba(158, 58, 43, 0.3);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.subscribers-remove-btn:hover:not(:disabled) {
+    background-color: #9e3a2b;
+    border-color: #9e3a2b;
+    color: var(--color-white);
+}
+
+.subscribers-remove-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.subscribers-empty {
+    border: 1px dashed var(--color-gold-light);
+    border-radius: 6px;
+    background-color: var(--color-ivory);
+    padding: 2rem 1.25rem;
+    text-align: center;
+    color: var(--color-muted);
+    font-size: 0.88rem;
+}
+
+/* Mobile stacked card table */
+@media (max-width: 680px) {
+    .subscribers-search-wrap {
+        max-width: none;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .subscribers-search {
+        font-size: 16px;
+    }
+
+    .subscribers-table-wrap {
+        border: none;
+        background: transparent;
+        overflow-x: visible;
+    }
+
+    .subscribers-table thead {
+        display: none;
+    }
+
+    .subscribers-table,
+    .subscribers-table tbody,
+    .subscribers-table tr,
+    .subscribers-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .subscribers-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+
+    .subscribers-table tbody tr {
+        background-color: var(--color-ivory);
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+        padding: 0.85rem 1rem;
+    }
+
+    .subscribers-table td {
+        padding: 0.35rem 0;
+        border-bottom: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        text-align: right;
+    }
+
+    .subscribers-table td::before {
+        content: attr(data-label);
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+        text-align: left;
+        flex-shrink: 0;
+    }
+
+    .subscribers-index,
+    .subscribers-action-col {
+        width: 100%;
+    }
+
+    .subscribers-action-col {
+        margin-top: 0.45rem;
+        padding-top: 0.65rem;
+        border-top: 1px solid var(--color-border);
+        justify-content: flex-end;
+    }
+
+    .subscribers-action-col::before {
+        display: none;
+    }
+}

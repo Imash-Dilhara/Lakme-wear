@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from datetime import datetime
+from sqlalchemy import Column, DateTime, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
 from db import Base
 
@@ -62,3 +63,13 @@ class Arrival(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     image = Column(String(500))
+
+
+# ================ Subscriber table ================
+class Subscriber(Base):
+    __tablename__ = 'subscriber'
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(150), nullable=False)
+    email = Column(String(255), nullable=False, unique=True, index=True)
+    subscribed_at = Column(DateTime, default=datetime.utcnow)

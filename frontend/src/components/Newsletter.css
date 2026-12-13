@@ -25,7 +25,8 @@
 }
 
 .newsletter__content {
-  max-width: 600px;
+  max-width: 720px;
+  width: 100%;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -80,6 +81,7 @@
 
 .newsletter__input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
@@ -87,8 +89,13 @@
   font-size: 0.9rem;
   font-weight: 300;
   color: var(--color-white);
-  padding: 1rem 1.5rem;
+  padding: 1rem 1.25rem;
   letter-spacing: 0.05em;
+}
+
+.newsletter__input--name {
+  flex: 0.8;
+  border-right: 1px solid rgba(255,255,255,0.16);
 }
 
 .newsletter__input::placeholder {
@@ -144,7 +151,7 @@
 }
 
 /* Responsive */
-@media (max-width: 600px) {
+@media (max-width: 680px) {
   .newsletter__content {
     width: 100%;
   }
@@ -160,6 +167,12 @@
   .newsletter__input {
     font-size: 16px;
     padding: 0.9rem 1.1rem;
+  }
+
+  .newsletter__input--name {
+    flex: none;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,255,255,0.16);
   }
 
   .newsletter__submit {

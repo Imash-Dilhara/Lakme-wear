@@ -1,6 +1,7 @@
 import base64
 import html
 import os
+import re
 import smtplib
 import uuid
 from email.message import EmailMessage
@@ -106,6 +107,20 @@ class ContactEmailPayload(BaseModel):
     email: str
     subject: str
     message: str
+
+
+class SubscriberCreate(BaseModel):
+    name: str
+    email: str
+
+
+def serialize_subscriber(sub: models.Subscriber) -> dict:
+    return {
+        "id": sub.id,
+        "name": sub.name,
+        "email": sub.email,
+        "subscribed_at": sub.subscribed_at.isoformat() if sub.subscribed_at else "",
+    }
 
 
 def serialize_design(design: models.Design) -> dict:
@@ -572,4 +587,53 @@ def sendContactEmail(payload: ContactEmailPayload):
         "delivered": True,
         "mode": "smtp",
         "message": "Your message has been sent to LAKME Luxury Fashion!",
+    }
+
+
+# ================= Newsletter Subscribers ==================
+@app.get("/api/getAll-subscribers")
+def getAllSubscribers(db: Session = Depends(get_db)):
+    subscribers = db.query(models.Subscriber).order_by(models.Subscriber.id.desc()).all()
+    return [serialize_subscriber(s) for s in subscribers]
+
+
+@app.post("/api/subscribe")
+def subscribeNewsletter(payload: SubscriberCreate, db: Session = Depends(get_db)):
+    name = payload.name.strip()
+    email = payload.email.strip().lower()
+
+    if not name:
+        raise HTTPException(status_code=400, detail="Please enter your name.")
+    if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+
+    existing = db.query(models.Subscriber).filter(models.Subscriber.email == email).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="This email is already subscribed!")
+
+    new_sub = models.Subscriber(name=name[:150], email=email[:255])
+    db.add(new_sub)
+    db.commit()
+    db.refresh(new_sub)
+
+    return {
+        "success": True,
+        "message": "Thank you for subscribing to LAKME.",
+        "subscriber": serialize_subscriber(new_sub),
+    }
+
+
+@app.delete("/api/remove-subscriber/{subscriber_id}")
+def removeSubscriber(subscriber_id: int, db: Session = Depends(get_db)):
+    sub = db.query(models.Subscriber).filter(models.Subscriber.id == subscriber_id).first()
+    if not sub:
+        raise HTTPException(status_code=404, detail="Subscriber not found!")
+
+    db.delete(sub)
+    db.commit()
+
+    return {
+        "success": True,
+        "message": "Subscriber removed successfully!",
+        "deleted_id": subscriber_id,
     }
