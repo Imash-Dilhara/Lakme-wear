@@ -53,14 +53,16 @@ export default function Testimonials() {
 
   const safeActive = reviews.length > 0 ? active % reviews.length : 0;
 
-  const handleReviewAdded = async (newReview) => {
+  const handleReviewAdded = async (newReview, autoSubscribed = false) => {
     setReviews((prev) => [newReview, ...prev]);
     setActive(0);
     setModalOpen(false);
     await showAlert({
       type: 'success',
-      title: 'Review Published',
-      message: 'Thank you for sharing your experience with LAKME Luxury Fashion.',
+      title: autoSubscribed ? 'Subscribed & Published' : 'Review Published',
+      message: autoSubscribed
+        ? 'Welcome to LAKME! You are now subscribed and your review has been published.'
+        : 'Thank you for sharing your experience with LAKME Luxury Fashion.',
     });
   };
 
@@ -153,12 +155,13 @@ export default function Testimonials() {
 
 function ReviewModal({ onClose, onSubmitted }) {
   const [email, setEmail] = useState(() => getSavedSubscriberEmail());
+  const [name, setName] = useState('');
+  const [needsName, setNeedsName] = useState(false);
   const [role, setRole] = useState('');
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
-  const [notSubscribed, setNotSubscribed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -179,21 +182,19 @@ function ReviewModal({ onClose, onSubmitted }) {
     };
   }, [onClose]);
 
-  const handleGoToSubscribe = () => {
-    onClose();
-    const el = document.getElementById('contact');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     const cleanEmail = email.trim();
     const cleanComment = comment.trim();
+    const cleanName = name.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(cleanEmail)) {
-      setError('Please enter your subscribed email address.');
-      setNotSubscribed(false);
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (needsName && !cleanName) {
+      setError('Please enter your name so we can subscribe you and publish your review.');
       return;
     }
     if (rating < 1 || rating > 5) {
@@ -206,11 +207,11 @@ function ReviewModal({ onClose, onSubmitted }) {
     }
 
     setError('');
-    setNotSubscribed(false);
     setSubmitting(true);
     try {
       const res = await axios.post(`${api_url}/api/add-review`, {
         email: cleanEmail,
+        name: needsName ? cleanName : '',
         rating,
         comment: cleanComment,
         role: role.trim() || 'Verified Client',
@@ -222,15 +223,18 @@ function ReviewModal({ onClose, onSubmitted }) {
         } catch {
           // ignore
         }
-        onSubmitted(res.data.review);
+        onSubmitted(res.data.review, Boolean(res.data.autoSubscribed));
       }
     } catch (err) {
       const status = err.response?.status;
       const detail = err.response?.data?.detail;
-      if (status === 403) {
-        setNotSubscribed(true);
+      if (status === 403 && detail && typeof detail === 'object' && detail.code === 'NEEDS_NAME') {
+        setNeedsName(true);
+        setError('');
+      } else {
+        const msg = typeof detail === 'string' ? detail : detail?.message;
+        setError(msg || 'Could not submit your review. Please try again.');
       }
-      setError(detail || 'Could not submit your review. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -262,10 +266,10 @@ function ReviewModal({ onClose, onSubmitted }) {
 
         <div className="review-modal__content">
           <div className="review-modal__header">
-            <p className="review-modal__eyebrow">Client Love · Members Only</p>
+            <p className="review-modal__eyebrow">Client Love · LAKME Community</p>
             <h3 id="review-modal-title" className="review-modal__title">Share Your Experience</h3>
             <p className="review-modal__sub">
-              Verify with your subscribed email to publish a review.
+              New emails are automatically subscribed so you can publish right away.
             </p>
           </div>
 
@@ -298,20 +302,44 @@ function ReviewModal({ onClose, onSubmitted }) {
             </div>
 
             <div className="review-modal__field">
-              <label htmlFor="review-email">Subscribed Email</label>
+              <label htmlFor="review-email">Email Address</label>
               <input
                 id="review-email"
                 type="email"
-                placeholder="Enter your subscribed email"
+                placeholder="you@example.com"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setError('');
-                  setNotSubscribed(false);
+                  if (needsName) setNeedsName(false);
                 }}
                 required
               />
             </div>
+
+            {needsName && (
+              <div className="review-modal__subscribe-prompt">
+                <p className="review-modal__subscribe-hint">
+                  You&apos;re not subscribed yet — enter your name below and we&apos;ll subscribe you &amp; publish your review instantly.
+                </p>
+                <div className="review-modal__field">
+                  <label htmlFor="review-subscriber-name">Your Name</label>
+                  <input
+                    id="review-subscriber-name"
+                    type="text"
+                    autoFocus
+                    maxLength={150}
+                    placeholder="e.g. Amaya Perera"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setError('');
+                    }}
+                    required
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="review-modal__field">
               <label htmlFor="review-role">Title / Role (Optional)</label>
@@ -347,28 +375,8 @@ function ReviewModal({ onClose, onSubmitted }) {
             {error && (
               <div className="review-modal__error-box" role="alert">
                 <p>{error}</p>
-                {notSubscribed && (
-                  <button
-                    type="button"
-                    className="review-modal__subscribe-link"
-                    onClick={handleGoToSubscribe}
-                  >
-                    Subscribe to Newsletter Now →
-                  </button>
-                )}
               </div>
             )}
-
-            <div className="review-modal__footer-note">
-              <span>Not subscribed yet?</span>
-              <button
-                type="button"
-                className="review-modal__inline-link"
-                onClick={handleGoToSubscribe}
-              >
-                Join our newsletter below
-              </button>
-            </div>
 
             <div className="review-modal__actions">
               <button
@@ -384,7 +392,11 @@ function ReviewModal({ onClose, onSubmitted }) {
                 className="review-modal__btn review-modal__btn--primary"
                 disabled={submitting}
               >
-                {submitting ? 'Publishing...' : 'Post Review'}
+                {submitting
+                  ? 'Publishing...'
+                  : needsName
+                    ? 'Subscribe & Post Review'
+                    : 'Post Review'}
               </button>
             </div>
           </form>

@@ -377,6 +377,23 @@
   box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14);
 }
 
+.review-modal__subscribe-prompt {
+  background: var(--color-cream);
+  border: 1px solid var(--color-gold-light);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  animation: reviewPop 0.25s ease forwards;
+}
+
+.review-modal__subscribe-hint {
+  font-size: 0.82rem;
+  color: var(--color-gold-dark);
+  line-height: 1.5;
+}
+
 .review-modal__error-box {
   background: rgba(158, 58, 43, 0.06);
   border: 1px solid rgba(158, 58, 43, 0.28);

@@ -19,6 +19,62 @@
     font-weight: 500;
 }
 
+.reviews-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+}
+
+.reviews-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 380px;
+}
+
+.reviews-search-wrap svg {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-muted);
+    pointer-events: none;
+}
+
+.reviews-search {
+    width: 100%;
+    padding: 0.65rem 0.9rem 0.65rem 2.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background-color: var(--color-ivory);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    color: var(--color-charcoal);
+    outline: none;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.reviews-search::placeholder {
+    color: var(--color-muted);
+    font-weight: 300;
+}
+
+.reviews-search:focus {
+    border-color: var(--color-gold);
+    background-color: var(--color-white);
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14);
+}
+
+.reviews-search-count {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
 .reviews-list {
     display: flex;
     flex-direction: column;
@@ -168,6 +224,16 @@
 }
 
 @media (max-width: 560px) {
+    .reviews-search-wrap {
+        max-width: none;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .reviews-search {
+        font-size: 16px;
+    }
+
     .review-admin-card {
         padding: 1rem;
     }

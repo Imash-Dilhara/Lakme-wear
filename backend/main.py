@@ -119,6 +119,7 @@ class ReviewCreate(BaseModel):
     rating: int
     comment: str
     role: Optional[str] = "Verified Client"
+    name: Optional[str] = ""
 
 
 def serialize_subscriber(sub: models.Subscriber) -> dict:
@@ -674,22 +675,33 @@ def addReview(payload: ReviewCreate, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
     comment = payload.comment.strip()
     role = (payload.role or "").strip() or "Verified Client"
+    clean_name = (payload.name or "").strip()
 
     if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
         raise HTTPException(status_code=400, detail="Please enter a valid email address.")
-
-    subscriber = db.query(models.Subscriber).filter(models.Subscriber.email == email).first()
-    if not subscriber:
-        raise HTTPException(
-            status_code=403,
-            detail="Only subscribed members can post a review. Please subscribe to our newsletter first!",
-        )
 
     if payload.rating < 1 or payload.rating > 5:
         raise HTTPException(status_code=400, detail="Please select a star rating between 1 and 5.")
 
     if not comment:
         raise HTTPException(status_code=400, detail="Please write your review comment.")
+
+    subscriber = db.query(models.Subscriber).filter(models.Subscriber.email == email).first()
+    auto_subscribed = False
+
+    if not subscriber:
+        if not clean_name:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": "NEEDS_NAME",
+                    "message": "This email isn't subscribed yet. Enter your name below to subscribe and publish your review right away!",
+                },
+            )
+        subscriber = models.Subscriber(name=clean_name[:150], email=email[:255])
+        db.add(subscriber)
+        db.flush()
+        auto_subscribed = True
 
     new_review = models.Review(
         s_id=subscriber.id,
@@ -703,7 +715,12 @@ def addReview(payload: ReviewCreate, db: Session = Depends(get_db)):
 
     return {
         "success": True,
-        "message": "Thank you for sharing your review with LAKME!",
+        "autoSubscribed": auto_subscribed,
+        "message": (
+            "Subscribed to LAKME and review published!"
+            if auto_subscribed
+            else "Thank you for sharing your review with LAKME!"
+        ),
         "review": serialize_review(new_review),
     }
 

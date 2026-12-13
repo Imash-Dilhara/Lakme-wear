@@ -19,6 +19,7 @@ const formatDate = (isoString) => {
 export default function Reviews({ reviews = [], setReviews }) {
 
     const { showAlert, showConfirm } = useAlert();
+    const [query, setQuery] = useState('');
     const [deletingId, setDeletingId] = useState(null);
 
     const avgRating = useMemo(() => {
@@ -26,6 +27,16 @@ export default function Reviews({ reviews = [], setReviews }) {
         const total = reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0);
         return (total / reviews.length).toFixed(1);
     }, [reviews]);
+
+    const filteredReviews = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        if (!q) return reviews;
+        return reviews.filter(
+            (r) =>
+                (r.name || '').toLowerCase().includes(q) ||
+                (r.email || '').toLowerCase().includes(q)
+        );
+    }, [reviews, query]);
 
     const handleDeleteReview = async (review) => {
         const agreed = await showConfirm({
@@ -76,13 +87,41 @@ export default function Reviews({ reviews = [], setReviews }) {
                 )}
             </div>
 
+            {reviews.length > 0 && (
+                <div className="reviews-toolbar">
+                    <div className="reviews-search-wrap">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input
+                            type="text"
+                            className="reviews-search"
+                            placeholder="Search reviews by name or email..."
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            aria-label="Search reviews by name or email"
+                        />
+                    </div>
+                    {query.trim() && (
+                        <span className="reviews-search-count">
+                            {filteredReviews.length} of {reviews.length} shown
+                        </span>
+                    )}
+                </div>
+            )}
+
             {reviews.length === 0 ? (
                 <div className="reviews-empty">
                     <p>No client reviews yet. Subscribed members can post ratings and comments from the storefront.</p>
                 </div>
+            ) : filteredReviews.length === 0 ? (
+                <div className="reviews-empty">
+                    <p>No reviews found matching &ldquo;{query}&rdquo;.</p>
+                </div>
             ) : (
                 <div className="reviews-list">
-                    {reviews.map((rev) => (
+                    {filteredReviews.map((rev) => (
                         <article key={rev.id} className="review-admin-card">
                             <div className="review-admin-top">
                                 <div className="review-admin-author">
