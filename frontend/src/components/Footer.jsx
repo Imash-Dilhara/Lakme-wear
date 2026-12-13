@@ -6,6 +6,12 @@ import logo from '../assets/logo-with-name.png';
 
 const api_url = import.meta.env.VITE_API_URL;
 
+const CURRENT_YEAR = new Date().getFullYear();
+const STORE_EMAIL = 'Lakmewear@gmail.com';
+const WHATSAPP_NUMBER = '94770510090';
+const WHATSAPP_MESSAGE = 'Hello LAKME Luxury Fashion, I would like to inquire about your designs.';
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+
 const LINKS = {
   Shop:    ['New Arrivals', 'Evening Wear', 'Day Wear', 'Office Couture', 'Sale'],
   Company: ['Our Story', 'Sustainability', 'Careers', 'Press'],
@@ -16,7 +22,7 @@ const SOCIALS = [
   { label: 'Instagram', href: 'https://www.instagram.com/lakme_wear?dlrf=em11czk4bmtnaWNs&utm_source=qr', icon: <InstagramIcon /> },
   { label: 'Facebook',  href: 'https://www.facebook.com/share/1ZzRaNpA5e/?mibextid=wwXIfr', icon: <FacebookIcon />  },
   { label: 'TikTok', href: 'https://www.tiktok.com/@lakme.wear?_r=1&_t=ZS-9Amsdg21OCo', icon: <TikTokIcon /> },
-  { label: 'Whatsapp', href: '#', icon: <WhatsAppIcon /> },
+  { label: 'Whatsapp', href: WHATSAPP_URL, icon: <WhatsAppIcon /> },
 ];
 
 const QUICK_TOPICS = [
@@ -25,9 +31,6 @@ const QUICK_TOPICS = [
   'Size & Styling',
   'General Inquiry',
 ];
-
-const CURRENT_YEAR = new Date().getFullYear();
-const STORE_EMAIL = 'Lakmewear@gmail.com';
 
 const buildGmailUrl = (subject, body) =>
   `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(STORE_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -59,6 +62,8 @@ export default function Footer() {
               <a
                 key={s.label}
                 href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 id={`footer-${s.label.toLowerCase()}-link`}
                 className="footer__social-link"
                 aria-label={`Visit our ${s.label} page`}
