@@ -24,9 +24,9 @@
   --color-border: #e8e2d9;
   --color-surface: #f0ece4;
 
-  /* Typography (Bodoni Moda subsetted to 0-9 only for luxury fashion lining numerals) */
+  /* Typography (Bodoni Moda subsetted to 0-9 for display numerals; normal Jost for body & form inputs) */
   --font-display:  'Bodoni Moda', 'Cormorant Garamond', Georgia, serif;
-  --font-body:     'Bodoni Moda', 'Jost', -apple-system, sans-serif;
+  --font-body:     'Jost', -apple-system, sans-serif;
 
   /* Spacing */
   --space-xs: 0.5rem;
