@@ -1,44 +1,64 @@
-from sqlalchemy import Column , Integer , String , ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
 from db import Base
 
-#===================== Design table =================
-class Design(Base) : 
+# ===================== Design table =================
+class Design(Base):
     __tablename__ = 'design'
 
-    id = Column(Integer , primary_key=True , index=True)
-    c_id = Column(Integer , ForeignKey('category.id'))
-    b_id = Column(Integer , ForeignKey('banner.id'))
+    id = Column(Integer, primary_key=True, index=True)
+    c_id = Column(Integer, ForeignKey('category.id'))
+    b_id = Column(Integer, ForeignKey('banner.id'))
     name = Column(String(200))
     price = Column(Integer)
     image = Column(String(500))
-    description = Column(String(500))
+    description = Column(String(1000))
 
-    fk_category = relationship('Category' , back_populates='fk_design')
-    fk_banner = relationship('Banner' , back_populates='fk_design')
+    fk_category = relationship('Category', back_populates='fk_design')
+    fk_banner = relationship('Banner', back_populates='fk_design')
+    fk_images = relationship(
+        'DesignImage',
+        back_populates='fk_design',
+        cascade='all, delete-orphan',
+        passive_deletes=True,
+        order_by='DesignImage.id',
+    )
 
-#================= Category table ==================
-class Category(Base) : 
+
+# ================= Design Image Gallery table ========
+class DesignImage(Base):
+    __tablename__ = 'design_image'
+
+    id = Column(Integer, primary_key=True, index=True)
+    d_id = Column(Integer, ForeignKey('design.id', ondelete='CASCADE'), nullable=False, index=True)
+    image = Column(String(500), nullable=False)
+
+    fk_design = relationship('Design', back_populates='fk_images')
+
+
+# ================= Category table ==================
+class Category(Base):
     __tablename__ = 'category'
 
-    id = Column(Integer , primary_key=True , index=True)
-    type = Column(String(100)) 
+    id = Column(Integer, primary_key=True, index=True)
+    type = Column(String(100))
 
-    fk_design = relationship('Design' , back_populates='fk_category')
+    fk_design = relationship('Design', back_populates='fk_category')
 
-#================== Banner table ================
-class Banner(Base) : 
+
+# ================== Banner table ================
+class Banner(Base):
     __tablename__ = 'banner'
 
-    id = Column(Integer , primary_key=True , index=True)
+    id = Column(Integer, primary_key=True, index=True)
     banner_name = Column(String(150))
 
-    fk_design = relationship('Design' , back_populates='fk_banner')
+    fk_design = relationship('Design', back_populates='fk_banner')
 
 
-#================ Arrival table ===================
-class Arrival(Base) : 
+# ================ Arrival table ===================
+class Arrival(Base):
     __tablename__ = 'arrival'
 
-    id = Column(Integer , primary_key=True , index=True)
+    id = Column(Integer, primary_key=True, index=True)
     image = Column(String(500))

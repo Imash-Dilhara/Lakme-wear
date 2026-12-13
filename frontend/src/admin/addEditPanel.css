@@ -19,10 +19,40 @@
 }
 
 .add-design0image-box {
+    position: relative;
     width: 100%;
     aspect-ratio: 4 / 3;
     background-color: var(--color-cream);
     overflow: hidden;
+}
+
+.queue-gallery-pill {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    background: rgba(26, 26, 26, 0.82);
+    color: var(--color-gold-light);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+}
+
+.queue-extra-thumbs {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.45rem 0.65rem 0;
+    overflow-x: auto;
+}
+
+.queue-extra-thumbs img {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    flex-shrink: 0;
 }
 
 .add-design0image-box img {

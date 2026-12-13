@@ -129,6 +129,19 @@
     border-radius: 3px;
 }
 
+.dashboard-card-photos {
+    position: absolute;
+    bottom: 0.55rem;
+    right: 0.55rem;
+    background-color: rgba(26, 26, 26, 0.78);
+    color: var(--color-white);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(228, 207, 160, 0.45);
+}
+
 .dashboard-card-delete {
     position: absolute;
     top: 0.6rem;

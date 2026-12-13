@@ -18,11 +18,16 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
     const { showAlert, showConfirm } = useAlert();
     const [saving, setSaving] = useState(false);
 
+    const revokeItemUrls = (item) => {
+        if (item?.url) URL.revokeObjectURL(item.url);
+        (item?.extraImages || []).forEach((ex) => {
+            if (ex?.url) URL.revokeObjectURL(ex.url);
+        });
+    };
+
     const handleRemoveDesign = (index) => {
         const removed = addDesign[index];
-        if (removed?.url) {
-            URL.revokeObjectURL(removed.url);
-        }
+        revokeItemUrls(removed);
         const temp = addDesign.filter((item, i) => i !== index);
         setAddDesign(temp);
     };
@@ -36,9 +41,7 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
             danger: true,
         });
         if (agree) {
-            addDesign.forEach((item) => {
-                if (item.url) URL.revokeObjectURL(item.url);
-            });
+            addDesign.forEach(revokeItemUrls);
             setAddDesign([]);
         }
     };
@@ -49,10 +52,18 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
 
         const savedDesigns = [];
         const failedItems = [];
+        let lastErrorMessage = '';
 
         for (const item of addDesign) {
             try {
                 const imageBase64 = await fileToBase64(item.imageFile);
+                const extraImagesPayload = await Promise.all(
+                    (item.extraImages || []).map(async (ex) => ({
+                        imageBase64: await fileToBase64(ex.file),
+                        imageName: ex.file?.name || '',
+                    }))
+                );
+
                 const response = await axios.post(`${api_url}/api/add-design`, {
                     name: item.designName.trim(),
                     price: Math.round(Number(item.price)),
@@ -61,16 +72,18 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
                     description: (item.description || '').trim(),
                     imageBase64,
                     imageName: item.imageFile?.name || '',
+                    extraImages: extraImagesPayload,
                 });
 
                 if (response.data.success && response.data.design) {
                     savedDesigns.push(response.data.design);
-                    if (item.url) URL.revokeObjectURL(item.url);
+                    revokeItemUrls(item);
                 } else {
                     failedItems.push(item);
                 }
             } catch (e) {
                 console.error('Save Design:', e);
+                lastErrorMessage = e.response?.data?.detail || '';
                 failedItems.push(item);
             }
         }
@@ -84,9 +97,11 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
 
         if (failedItems.length > 0) {
             await showAlert({
-                type: 'warning',
-                title: 'Partially Saved',
-                message: `${savedDesigns.length} design(s) saved, ${failedItems.length} failed. Please check the category and try again.`,
+                type: savedDesigns.length > 0 ? 'warning' : 'error',
+                title: savedDesigns.length > 0 ? 'Partially Saved' : 'Upload Failed',
+                message: lastErrorMessage
+                    ? `${savedDesigns.length} saved, ${failedItems.length} failed. ${lastErrorMessage}`
+                    : `${savedDesigns.length} design(s) saved, ${failedItems.length} failed. Please check the category and try again.`,
             });
         } else {
             await showAlert({
@@ -103,7 +118,19 @@ export default function AddEditPanel({ addDesign, setAddDesign, onDesignsSaved }
                 <div key={index} className="queue-item-card">
                     <div className="add-design0image-box">
                         <img src={item.url} alt={item.designName || 'Selected design'} />
+                        {item.extraImages?.length > 0 && (
+                            <span className="queue-gallery-pill">
+                                +{item.extraImages.length} {item.extraImages.length === 1 ? 'photo' : 'photos'}
+                            </span>
+                        )}
                     </div>
+                    {item.extraImages?.length > 0 && (
+                        <div className="queue-extra-thumbs">
+                            {item.extraImages.map((ex, i) => (
+                                <img key={i} src={ex.url} alt={`Angle ${i + 1}`} />
+                            ))}
+                        </div>
+                    )}
                     <div className="add-design-content-box">
                         <p>Design <span>{item.designName}</span></p>
                         <p>Price <span>Rs. {Number(item.price).toLocaleString()}</span></p>

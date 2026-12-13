@@ -102,7 +102,7 @@ export default function ArrivalDesign({ onArrivalChange }) {
             await showAlert({
                 type: 'error',
                 title: 'Upload Failed',
-                message: 'Could not save the New Arrival image. Please try again.',
+                message: e.response?.data?.detail || 'Could not save the New Arrival image. Please try again.',
             });
         } finally {
             setSaving(false);

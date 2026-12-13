@@ -5,7 +5,7 @@ import smtplib
 import uuid
 from email.message import EmailMessage
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +15,12 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from db import engine, SessionLocal
 import models
+from supabase_storage import (
+    get_supabase_config,
+    upload_to_supabase,
+    delete_from_supabase,
+    load_env_file,
+)
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -27,6 +33,14 @@ ALLOWED_IMAGE_EXTENSIONS = {
     "image/png": ".png",
     "image/webp": ".webp",
     "image/gif": ".gif",
+}
+
+EXT_TO_CONTENT_TYPE = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
 }
 
 app = FastAPI()
@@ -54,6 +68,11 @@ class TypeCreate(BaseModel):
     typeName: str
 
 
+class ExtraImageItem(BaseModel):
+    imageBase64: str
+    imageName: Optional[str] = ""
+
+
 class DesignCreate(BaseModel):
     name: str
     price: int
@@ -62,6 +81,11 @@ class DesignCreate(BaseModel):
     description: Optional[str] = ""
     imageBase64: str
     imageName: Optional[str] = ""
+    extraImages: List[ExtraImageItem] = []
+
+
+class DesignImagesAdd(BaseModel):
+    images: List[ExtraImageItem]
 
 
 class DesignUpdate(BaseModel):
@@ -84,19 +108,6 @@ class ContactEmailPayload(BaseModel):
     message: str
 
 
-def load_backend_env() -> dict:
-    env_path = Path(__file__).resolve().parent / ".env"
-    values = {}
-    if env_path.is_file():
-        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
-            line = raw_line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            key, val = line.split("=", 1)
-            values[key.strip()] = val.strip().strip('"').strip("'")
-    return values
-
-
 def serialize_design(design: models.Design) -> dict:
     return {
         "id": design.id,
@@ -107,6 +118,7 @@ def serialize_design(design: models.Design) -> dict:
         "banner": design.fk_banner.banner_name if design.fk_banner else "None",
         "b_id": design.b_id,
         "image": design.image,
+        "images": [{"id": img.id, "image": img.image} for img in (design.fk_images or [])],
         "description": design.description or "",
     }
 
@@ -124,18 +136,22 @@ def resolve_banner_id(banner_name: Optional[str], db: Session) -> Optional[int]:
     return new_banner.id
 
 
-def save_base64_image(image_base64: str, image_name: str = "") -> str:
+def save_base64_image(image_base64: str, image_name: str = "", folder: str = "designs") -> str:
     ext = ".png"
+    content_type = "image/png"
     raw_b64 = image_base64.strip()
 
     if raw_b64.startswith("data:") and "," in raw_b64:
         header, raw_b64 = raw_b64.split(",", 1)
         mime = header.split(";")[0].replace("data:", "").lower()
-        ext = ALLOWED_IMAGE_EXTENSIONS.get(mime, ext)
+        if mime in ALLOWED_IMAGE_EXTENSIONS:
+            ext = ALLOWED_IMAGE_EXTENSIONS[mime]
+            content_type = "image/jpeg" if mime == "image/jpg" else mime
     elif image_name:
         suffix = Path(image_name).suffix.lower()
-        if suffix in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
+        if suffix in EXT_TO_CONTENT_TYPE:
             ext = suffix
+            content_type = EXT_TO_CONTENT_TYPE[suffix]
 
     try:
         image_bytes = base64.b64decode(raw_b64)
@@ -143,13 +159,27 @@ def save_base64_image(image_base64: str, image_name: str = "") -> str:
         raise HTTPException(status_code=400, detail="Invalid image data!")
 
     filename = f"{uuid.uuid4().hex}{ext}"
+
+    if get_supabase_config()["enabled"]:
+        return upload_to_supabase(
+            image_bytes=image_bytes,
+            content_type=content_type,
+            folder=folder,
+            filename=filename,
+        )
+
     file_path = UPLOAD_DIR / filename
     file_path.write_bytes(image_bytes)
     return f"/uploads/{filename}"
 
 
 def remove_uploaded_file(image_path: Optional[str]) -> None:
-    if not image_path or not image_path.startswith("/uploads/"):
+    if not image_path:
+        return
+    if image_path.startswith("http://") or image_path.startswith("https://"):
+        delete_from_supabase(image_path)
+        return
+    if not image_path.startswith("/uploads/"):
         return
     filename = Path(image_path).name
     target = UPLOAD_DIR / filename
@@ -264,7 +294,19 @@ def addDesign(design: DesignCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Selected category not found!")
 
     banner_id = resolve_banner_id(design.banner, db)
-    image_url = save_base64_image(design.imageBase64, design.imageName or "")
+    image_url = save_base64_image(design.imageBase64, design.imageName or "", folder="designs")
+
+    extra_urls = []
+    try:
+        for extra in design.extraImages:
+            if extra.imageBase64 and extra.imageBase64.strip():
+                url = save_base64_image(extra.imageBase64, extra.imageName or "", folder="designs")
+                extra_urls.append(url)
+    except Exception:
+        remove_uploaded_file(image_url)
+        for u in extra_urls:
+            remove_uploaded_file(u)
+        raise
 
     new_design = models.Design(
         c_id=category.id,
@@ -275,6 +317,11 @@ def addDesign(design: DesignCreate, db: Session = Depends(get_db)):
         description=(design.description or "").strip()[:1000],
     )
     db.add(new_design)
+    db.flush()
+
+    for url in extra_urls:
+        db.add(models.DesignImage(d_id=new_design.id, image=url))
+
     db.commit()
     db.refresh(new_design)
 
@@ -282,6 +329,61 @@ def addDesign(design: DesignCreate, db: Session = Depends(get_db)):
         "success": True,
         "message": "Design added successfully!",
         "design": serialize_design(new_design),
+    }
+
+
+# ================ Add Gallery Images to Design =============
+@app.post("/api/add-design-images/{design_id}")
+def addDesignImages(design_id: int, payload: DesignImagesAdd, db: Session = Depends(get_db)):
+    design = db.query(models.Design).filter(models.Design.id == design_id).first()
+    if not design:
+        raise HTTPException(status_code=404, detail="Design not found!")
+    if not payload.images:
+        raise HTTPException(status_code=400, detail="Please select at least one image!")
+
+    uploaded_urls = []
+    try:
+        for item in payload.images:
+            if item.imageBase64 and item.imageBase64.strip():
+                url = save_base64_image(item.imageBase64, item.imageName or "", folder="designs")
+                uploaded_urls.append(url)
+    except Exception:
+        for u in uploaded_urls:
+            remove_uploaded_file(u)
+        raise
+
+    for url in uploaded_urls:
+        db.add(models.DesignImage(d_id=design.id, image=url))
+
+    db.commit()
+    db.refresh(design)
+
+    return {
+        "success": True,
+        "message": f"{len(uploaded_urls)} image(s) added successfully!",
+        "design": serialize_design(design),
+    }
+
+
+# =============== Remove Single Gallery Image ===============
+@app.delete("/api/remove-design-image/{image_id}")
+def removeDesignImage(image_id: int, db: Session = Depends(get_db)):
+    img_row = db.query(models.DesignImage).filter(models.DesignImage.id == image_id).first()
+    if not img_row:
+        raise HTTPException(status_code=404, detail="Image not found!")
+
+    design_id = img_row.d_id
+    image_path = img_row.image
+    db.delete(img_row)
+    db.commit()
+    remove_uploaded_file(image_path)
+
+    design = db.query(models.Design).filter(models.Design.id == design_id).first()
+    return {
+        "success": True,
+        "message": "Image removed successfully!",
+        "deleted_image_id": image_id,
+        "design": serialize_design(design) if design else None,
     }
 
 
@@ -325,14 +427,16 @@ def removeDesign(design_id: int, db: Session = Depends(get_db)):
     if not design:
         raise HTTPException(status_code=404, detail="Design not found!")
 
-    image_path = design.image
+    image_paths = [design.image] + [img.image for img in (design.fk_images or [])]
     db.delete(design)
     db.commit()
-    remove_uploaded_file(image_path)
+
+    for path in image_paths:
+        remove_uploaded_file(path)
 
     return {
         "success": True,
-        "message": "Design removed successfully!",
+        "message": "Design and all associated images removed successfully!",
         "deleted_id": design_id,
     }
 
@@ -352,7 +456,7 @@ def addArrival(payload: ArrivalCreate, db: Session = Depends(get_db)):
     if not payload.imageBase64 or not payload.imageBase64.strip():
         raise HTTPException(status_code=400, detail="Arrival image is required!")
 
-    new_image_url = save_base64_image(payload.imageBase64, payload.imageName or "")
+    new_image_url = save_base64_image(payload.imageBase64, payload.imageName or "", folder="arrivals")
     existing_rows = db.query(models.Arrival).order_by(models.Arrival.id.asc()).all()
     old_image_paths = [row.image for row in existing_rows if row.image]
 
@@ -410,7 +514,7 @@ def sendContactEmail(payload: ContactEmailPayload):
     if not sender_name or not sender_email or not message_text:
         raise HTTPException(status_code=400, detail="Please fill in your name, email, and message.")
 
-    env_vals = load_backend_env()
+    env_vals = load_env_file()
     smtp_email = os.getenv("SMTP_EMAIL") or env_vals.get("SMTP_EMAIL", "")
     smtp_password = os.getenv("SMTP_APP_PASSWORD") or env_vals.get("SMTP_APP_PASSWORD", "")
     receiver_email = os.getenv("STORE_EMAIL") or env_vals.get("STORE_EMAIL", "Lakmewear@gmail.com")

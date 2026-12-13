@@ -200,6 +200,11 @@ export default function Dashboard({
                                     {item.banner && item.banner !== 'None' && (
                                         <span className="dashboard-card-badge">{item.banner}</span>
                                     )}
+                                    {item.images?.length > 0 && (
+                                        <span className="dashboard-card-photos">
+                                            +{item.images.length}
+                                        </span>
+                                    )}
                                     <button
                                         type="button"
                                         className="dashboard-card-delete"

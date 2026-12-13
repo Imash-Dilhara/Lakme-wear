@@ -302,13 +302,26 @@ export default function FeaturedProducts() {
                 >
                   {/* Image area */}
                   <div className="product-card__image-wrap">
-                    <div className="product-card__image" aria-hidden="true">
-                      <img src={resolveImageSrc(product.image)} alt={product.name} />
+                    <div className={`product-card__image ${product.images?.length > 0 ? 'has-hover-image' : ''}`} aria-hidden="true">
+                      <img className="product-card__img-primary" src={resolveImageSrc(product.image)} alt={product.name} />
+                      {product.images?.length > 0 && (
+                        <img
+                          className="product-card__img-secondary"
+                          src={resolveImageSrc(product.images[0].image)}
+                          alt={`${product.name} alternate view`}
+                        />
+                      )}
                     </div>
 
                     {hasBadge && (
                       <span className={`product-card__badge product-card__badge--${badgeClass}`}>
                         {product.banner}
+                      </span>
+                    )}
+
+                    {product.images?.length > 0 && (
+                      <span className="product-card__gallery-count">
+                        {product.images.length + 1} Views
                       </span>
                     )}
 
@@ -388,11 +401,40 @@ export default function FeaturedProducts() {
 
 function QuickViewModal({ product, onClose }) {
   const [selectedSize, setSelectedSize] = useState(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  const gallery = useMemo(() => {
+    const list = [];
+    if (product.image) list.push(resolveImageSrc(product.image));
+    (product.images || []).forEach((img) => {
+      if (img?.image) list.push(resolveImageSrc(img.image));
+    });
+    return list;
+  }, [product]);
+
+  const safeIdx = activeIdx < gallery.length ? activeIdx : 0;
+  const hasMultiple = gallery.length > 1;
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
-  }, []);
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (hasMultiple && e.key === 'ArrowRight') {
+        setActiveIdx((prev) => (prev + 1) % gallery.length);
+      } else if (hasMultiple && e.key === 'ArrowLeft') {
+        setActiveIdx((prev) => (prev - 1 + gallery.length) % gallery.length);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose, hasMultiple, gallery.length]);
+
+  const showPrev = () => setActiveIdx((prev) => (prev - 1 + gallery.length) % gallery.length);
+  const showNext = () => setActiveIdx((prev) => (prev + 1) % gallery.length);
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={`Quick view: ${product.name}`} onClick={onClose}>
@@ -403,11 +445,59 @@ function QuickViewModal({ product, onClose }) {
           </svg>
         </button>
 
-        <div className="modal__image">
-          {product.image ? (
-            <img src={resolveImageSrc(product.image)} alt={product.name} />
-          ) : (
-            <span className="product-card__brand-mark">L</span>
+        <div className="modal__gallery">
+          <div className="modal__image">
+            {gallery.length > 0 ? (
+              <img key={gallery[safeIdx]} src={gallery[safeIdx]} alt={`${product.name} view ${safeIdx + 1}`} />
+            ) : (
+              <span className="product-card__brand-mark">L</span>
+            )}
+
+            {hasMultiple && (
+              <>
+                <button
+                  type="button"
+                  className="modal__nav-btn modal__nav-btn--prev"
+                  aria-label="Previous image"
+                  onClick={showPrev}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="modal__nav-btn modal__nav-btn--next"
+                  aria-label="Next image"
+                  onClick={showNext}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+                <span className="modal__counter">
+                  {safeIdx + 1} / {gallery.length}
+                </span>
+              </>
+            )}
+          </div>
+
+          {hasMultiple && (
+            <div className="modal__thumbs" role="tablist" aria-label="Design views">
+              {gallery.map((src, i) => (
+                <button
+                  key={src + i}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === safeIdx}
+                  aria-label={`View photo ${i + 1}`}
+                  className={`modal__thumb ${i === safeIdx ? 'active' : ''}`}
+                  onClick={() => setActiveIdx(i)}
+                >
+                  <img src={src} alt={`${product.name} thumbnail ${i + 1}`} />
+                </button>
+              ))}
+            </div>
           )}
         </div>
 

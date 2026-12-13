@@ -14,6 +14,108 @@
     align-items: start;
 }
 
+.add-design-media-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    width: 100%;
+}
+
+.extra-gallery-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.extra-gallery-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.extra-gallery-head span {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+}
+
+.extra-gallery-head small {
+    font-size: 0.7rem;
+    color: var(--color-muted);
+}
+
+.extra-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+}
+
+.extra-gallery-thumb {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-cream);
+}
+
+.extra-gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.extra-gallery-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: rgba(26, 26, 26, 0.78);
+    color: var(--color-white);
+    font-size: 0.85rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--transition-fast);
+}
+
+.extra-gallery-remove:hover {
+    background-color: #9e3a2b;
+}
+
+.extra-gallery-add {
+    aspect-ratio: 1 / 1;
+    border: 1.5px dashed var(--color-gold);
+    border-radius: 5px;
+    background-color: var(--color-ivory);
+    color: var(--color-gold-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.extra-gallery-add:hover {
+    border-style: solid;
+    border-color: var(--color-gold-dark);
+    background-color: var(--color-cream);
+}
+
+.extra-gallery-input {
+    display: none;
+}
+
 .add-design-main-box .image-box {
     width: 100%;
     aspect-ratio: 3 / 4;
@@ -213,8 +315,8 @@
         grid-template-columns: 1fr;
     }
 
-    .add-design-main-box .image-box {
-        max-width: 260px;
+    .add-design-media-col {
+        max-width: 280px;
         margin: 0 auto;
     }
 }
