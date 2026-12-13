@@ -32,6 +32,10 @@ export default function AdminPanel() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [selectedDesign, setSelectedDesign] = useState(null);
     const [addDesign, setAddDesign] = useState([]);
+    const [queueModalOpen, setQueueModalOpen] = useState(false);
+    const [isCompactViewport, setIsCompactViewport] = useState(
+        () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1200px)').matches
+    );
     const [categories, setCategories] = useState([]);
     const [designs, setDesigns] = useState([]);
     const [subscribers, setSubscribers] = useState([]);
@@ -43,6 +47,31 @@ export default function AdminPanel() {
     });
     const [statsLoading, setStatsLoading] = useState(true);
     const clickLockUntilRef = useRef(0);
+
+    useEffect(() => {
+        const mq = window.matchMedia('(max-width: 1200px)');
+        const onChange = (e) => setIsCompactViewport(e.matches);
+        mq.addEventListener('change', onChange);
+        return () => mq.removeEventListener('change', onChange);
+    }, []);
+
+    const showMobileModal = isCompactViewport && (Boolean(selectedDesign) || (queueModalOpen && addDesign.length > 0));
+
+    useEffect(() => {
+        if (!showMobileModal) return undefined;
+        document.body.style.overflow = 'hidden';
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setSelectedDesign(null);
+                setQueueModalOpen(false);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [showMobileModal]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -142,6 +171,12 @@ export default function AdminPanel() {
 
     const handleDesignsSaved = (savedDesigns) => {
         setDesigns((prev) => [...savedDesigns, ...prev]);
+        setQueueModalOpen(false);
+    };
+
+    const closeMobileInspector = () => {
+        setSelectedDesign(null);
+        setQueueModalOpen(false);
     };
 
     const categoryItems = [
@@ -219,9 +254,16 @@ export default function AdminPanel() {
                     </div>
                     <div className="admin-topbar-meta">
                         {addDesign.length > 0 && (
-                            <span className="admin-slot-pill">
+                            <button
+                                type="button"
+                                className="admin-slot-pill"
+                                onClick={() => {
+                                    setSelectedDesign(null);
+                                    setQueueModalOpen(true);
+                                }}
+                            >
                                 {addDesign.length} {addDesign.length === 1 ? 'Design' : 'Designs'} in Slot
-                            </span>
+                            </button>
                         )}
                     </div>
                 </header>
@@ -259,38 +301,104 @@ export default function AdminPanel() {
                         <About />
                     </main>
 
-                    <aside className="selected-content-box" aria-label="Design inspector">
-                        <div className="inspector-header">
-                            <h3>{selectedDesign ? 'Edit Design' : addDesign.length > 0 ? 'Upload Queue' : 'Inspector'}</h3>
-                            <span className="inspector-badge">{inspectorMode}</span>
-                        </div>
-
-                        {selectedDesign ? (
-                            <EditPanel
-                                setSelectedDesign={setSelectedDesign}
-                                selectedDesign={selectedDesign}
-                                categories={categories}
-                                onDesignUpdated={handleDesignUpdated}
-                                onDeleteDesign={handleDeleteDesign}
-                            />
-                        ) : addDesign.length !== 0 ? (
-                            <AddEditPanel
-                                addDesign={addDesign}
-                                setAddDesign={setAddDesign}
-                                onDesignsSaved={handleDesignsSaved}
-                            />
-                        ) : (
-                            <div className="selected-design">
-                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                                    <path d="M9 3v18M14 9h3M14 13h3" />
-                                </svg>
-                                <p>Select a design from the catalog to edit its details, or upload new pieces to review them here.</p>
+                    {!isCompactViewport && (
+                        <aside className="selected-content-box" aria-label="Design inspector">
+                            <div className="inspector-header">
+                                <h3>{selectedDesign ? 'Edit Design' : addDesign.length > 0 ? 'Upload Queue' : 'Inspector'}</h3>
+                                <span className="inspector-badge">{inspectorMode}</span>
                             </div>
-                        )}
-                    </aside>
+
+                            {selectedDesign ? (
+                                <EditPanel
+                                    setSelectedDesign={setSelectedDesign}
+                                    selectedDesign={selectedDesign}
+                                    categories={categories}
+                                    onDesignUpdated={handleDesignUpdated}
+                                    onDeleteDesign={handleDeleteDesign}
+                                />
+                            ) : addDesign.length !== 0 ? (
+                                <AddEditPanel
+                                    addDesign={addDesign}
+                                    setAddDesign={setAddDesign}
+                                    onDesignsSaved={handleDesignsSaved}
+                                />
+                            ) : (
+                                <div className="selected-design">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                                        <path d="M9 3v18M14 9h3M14 13h3" />
+                                    </svg>
+                                    <p>Select a design from the catalog to edit its details, or upload new pieces to review them here.</p>
+                                </div>
+                            )}
+                        </aside>
+                    )}
                 </div>
             </div>
+
+            {/* Mobile / Tablet Floating Upload Queue Button */}
+            {isCompactViewport && !showMobileModal && addDesign.length > 0 && (
+                <button
+                    type="button"
+                    className="admin-mobile-queue-fab"
+                    onClick={() => {
+                        setSelectedDesign(null);
+                        setQueueModalOpen(true);
+                    }}
+                >
+                    <span>Upload Queue</span>
+                    <span className="admin-mobile-queue-count">{addDesign.length}</span>
+                </button>
+            )}
+
+            {/* Mobile / Tablet Popup Modal for Edit Design & Upload Queue */}
+            {showMobileModal && (
+                <div
+                    className="admin-inspector-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={selectedDesign ? 'Edit Design' : 'Upload Queue'}
+                    onClick={closeMobileInspector}
+                >
+                    <div className="admin-inspector-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="admin-inspector-modal__top-bar" />
+                        <div className="admin-inspector-modal__header">
+                            <div className="admin-inspector-modal__title-wrap">
+                                <h3>{selectedDesign ? 'Edit Design' : 'Upload Queue'}</h3>
+                                <span className="inspector-badge">{inspectorMode}</span>
+                            </div>
+                            <button
+                                type="button"
+                                className="admin-inspector-modal__close"
+                                aria-label="Close panel"
+                                onClick={closeMobileInspector}
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                                    <path d="M18 6L6 18M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div className="admin-inspector-modal__body">
+                            {selectedDesign ? (
+                                <EditPanel
+                                    setSelectedDesign={setSelectedDesign}
+                                    selectedDesign={selectedDesign}
+                                    categories={categories}
+                                    onDesignUpdated={handleDesignUpdated}
+                                    onDeleteDesign={handleDeleteDesign}
+                                />
+                            ) : (
+                                <AddEditPanel
+                                    addDesign={addDesign}
+                                    setAddDesign={setAddDesign}
+                                    onDesignsSaved={handleDesignsSaved}
+                                />
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

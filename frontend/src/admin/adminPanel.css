@@ -250,6 +250,14 @@
     letter-spacing: 0.08em;
     color: var(--color-gold-dark);
     font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.admin-slot-pill:hover {
+    background-color: var(--color-charcoal);
+    border-color: var(--color-charcoal);
+    color: var(--color-gold-light);
 }
 
 .admin-workspace-body {
@@ -376,6 +384,150 @@
     font-size: 0.85rem;
     line-height: 1.55;
     color: var(--color-muted);
+}
+
+/* ── Mobile / Tablet Popup Inspector Modal ── */
+.admin-inspector-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background-color: rgba(26, 26, 26, 0.56);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: adminModalFade 0.22s ease forwards;
+}
+
+@keyframes adminModalFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.admin-inspector-modal {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90dvh;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-strong);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: adminModalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes adminModalPop {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.admin-inspector-modal__top-bar {
+    height: 3px;
+    width: 100%;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, var(--color-gold-light), var(--color-gold), var(--color-gold-dark));
+}
+
+.admin-inspector-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-ivory);
+    flex-shrink: 0;
+}
+
+.admin-inspector-modal__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.admin-inspector-modal__title-wrap h3 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--color-charcoal);
+    margin: 0;
+}
+
+.admin-inspector-modal__close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-muted);
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.admin-inspector-modal__close:hover {
+    color: var(--color-charcoal);
+    border-color: var(--color-gold);
+    background-color: var(--color-cream);
+}
+
+.admin-inspector-modal__body {
+    padding: 1.25rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.admin-mobile-queue-fab {
+    position: fixed;
+    right: 1.15rem;
+    bottom: 1.15rem;
+    z-index: 80;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.15rem;
+    border-radius: 999px;
+    background-color: var(--color-charcoal);
+    color: var(--color-gold-light);
+    border: 1px solid var(--color-gold);
+    box-shadow: var(--shadow-strong);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.admin-mobile-queue-fab:hover {
+    background-color: var(--color-gold-dark);
+    color: var(--color-white);
+    transform: translateY(-2px);
+}
+
+.admin-mobile-queue-count {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background-color: var(--color-gold);
+    color: var(--color-charcoal);
+    font-size: 0.72rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* ── Responsive Breakpoints ── */
